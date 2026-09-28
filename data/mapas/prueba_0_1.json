@@ -1,0 +1,145 @@
+{
+  "_doc": "Mapa de prueba de la Fase 0.1 (64x64). Coordenadas en casillas; origen arriba a la izquierda, x hacia el este, y hacia el sur.",
+  "id": "prueba_0_1",
+  "nombre": "Campo de pruebas",
+  "ancho": 64,
+  "alto": 64,
+  "capas": [
+    {
+      "tipo": "colina",
+      "centro": [
+        18,
+        44
+      ],
+      "radio": 6,
+      "nivel": 2
+    },
+    {
+      "tipo": "colina",
+      "centro": [
+        46,
+        20
+      ],
+      "radio": 6,
+      "nivel": 2
+    },
+    {
+      "tipo": "bosque",
+      "centro": [
+        10,
+        12
+      ],
+      "radio": 7
+    },
+    {
+      "tipo": "bosque",
+      "centro": [
+        54,
+        52
+      ],
+      "radio": 7
+    },
+    {
+      "tipo": "bosque",
+      "centro": [
+        30,
+        54
+      ],
+      "radio": 3
+    },
+    {
+      "tipo": "bosque",
+      "centro": [
+        34,
+        10
+      ],
+      "radio": 3
+    },
+    {
+      "tipo": "camino",
+      "puntos": [
+        [
+          16,
+          56
+        ],
+        [
+          26,
+          44
+        ],
+        [
+          32,
+          32
+        ],
+        [
+          38,
+          20
+        ],
+        [
+          48,
+          8
+        ]
+      ],
+      "ancho": 1.5
+    },
+    {
+      "tipo": "rio",
+      "puntos": [
+        [
+          0,
+          30
+        ],
+        [
+          20,
+          28
+        ],
+        [
+          32,
+          32
+        ],
+        [
+          44,
+          36
+        ],
+        [
+          64,
+          34
+        ]
+      ],
+      "ancho": 3
+    },
+    {
+      "tipo": "vado",
+      "centro": [
+        32,
+        32
+      ],
+      "radio": 2.5
+    },
+    {
+      "tipo": "vado",
+      "centro": [
+        10,
+        29
+      ],
+      "radio": 2
+    }
+  ],
+  "inicio": [
+    {
+      "jugador": 0,
+      "faccion": "imperio",
+      "centro": [
+        16,
+        50
+      ]
+    },
+    {
+      "jugador": 1,
+      "faccion": "estepa",
+      "centro": [
+        48,
+        14
+      ]
+    }
+  ]
+}

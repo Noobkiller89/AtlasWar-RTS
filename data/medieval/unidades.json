@@ -5,7 +5,7 @@
      "coste": {"comida": 50}, "tiempo_s": 20, "pob": 1,
      "vida": 45, "ataque": 3, "tipo": "corte", "cadencia_s": 2.0, "defensa": 0, "velocidad": 1.0, "alcance": 0.8, "vision": 6,
      "vence": [], "teme": ["caballeria"],
-     "habilidad": {"nombre": "Obra ordenada", "tipo": "pasiva", "desc": "+15% velocidad de construcción en murallas, torres y puertas."},
+     "habilidad": {"nombre": "Canteros del Sol", "tipo": "pasiva", "desc": "+15% recolección de piedra."},
      "req": {"edificio": "imp_palacio", "estadio": 1}},
 
     {"id": "imp_lancero", "nombre": "Lancero de la Muralla", "faccion": "imperio", "rol": "infanteria", "clase": "ligera",
@@ -54,7 +54,7 @@
      "coste": {"comida": 60, "madera": 40, "oro": 50}, "tiempo_s": 30, "pob": 1,
      "vida": 55, "ataque": 4, "tipo": "corte", "cadencia_s": 2.0, "defensa": 1, "velocidad": 0.95, "alcance": 0.8, "vision": 7,
      "vence": [], "teme": ["caballeria", "arqueros"],
-     "habilidad": {"nombre": "Obra de campo", "tipo": "activa", "desc": "Construye en cualquier punto del mapa: Ariete (150 madera, 40 hierro, 30 s), Torre de asalto (250 madera, 50 hierro, 45 s), Empalizada (10 madera/casilla), Mantelete (40 madera; cobertura móvil: -50% daño a distancia a quien esté detrás). Construye +35% más rápido que un aldeano. Repara asedio 10 vida/s."},
+     "habilidad": {"nombre": "Obra de campo", "tipo": "activa", "desc": "Construye en cualquier punto del mapa: Ariete (150 madera, 40 hierro, 30 s), Torre de asalto (250 madera, 50 hierro, 45 s), Empalizada (10 madera/casilla), Mantelete (40 madera; cobertura móvil: -50% daño a distancia a quien esté detrás). Fuera del radio de construcción. Repara asedio 10 vida/s."},
      "req": {"edificio": "imp_taller", "estadio": 1}},
 
     {"id": "imp_ariete", "nombre": "Ariete Imperial", "faccion": "imperio", "rol": "asedio", "clase": "asedio",
@@ -267,7 +267,7 @@
      "coste": {"comida": 40, "oro": 60}, "tiempo_s": 25, "pob": 1,
      "vida": 60, "ataque": 4, "tipo": "corte", "cadencia_s": 2.0, "defensa": 1, "velocidad": 1.0, "alcance": 0.8, "vision": 7,
      "vence": [], "teme": ["caballeria", "arqueros"],
-     "habilidad": {"nombre": "Ritmo de trabajo", "tipo": "aura", "desc": "Aldeanos en radio 8: +20% recolección y construcción. Edificios en radio 8 no pueden entrar en Revuelta."},
+     "habilidad": {"nombre": "Ritmo de trabajo", "tipo": "aura", "desc": "Aldeanos en radio 8: +20% recolección. Edificios en radio 8 no pueden entrar en Revuelta."},
      "req": {"edificio": "hel_factoria", "estadio": 1}},
 
     {"id": "hel_ariete", "nombre": "Ariete de Compañía", "faccion": "helios", "rol": "asedio", "clase": "asedio",
