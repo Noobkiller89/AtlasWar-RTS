@@ -10,7 +10,7 @@ var speed_tick: PackedInt32Array   # punto fijo por tick
 var radius: PackedInt32Array       # punto fijo
 var turn_tick: PackedInt32Array    # unidades de ángulo por tick
 var mounted: PackedByteArray
-var max_hp: PackedInt32Array
+var max_hp: PackedInt32Array  # en milésimas
 
 
 func _init(units: Array, tick_hz: int) -> void:
@@ -28,4 +28,4 @@ func _init(units: Array, tick_hz: int) -> void:
 		radius.append(roundi(r * Fixed.ONE))
 		turn_tick.append(256 if cls == "montada" or cls == "asedio" else 512)
 		mounted.append(1 if cls == "montada" else 0)
-		max_hp.append(int(u["vida"]))
+		max_hp.append(int(u["vida"]) * 1000)

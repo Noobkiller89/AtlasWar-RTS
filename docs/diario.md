@@ -47,3 +47,15 @@ Una entrada por sesión o semana: qué se hizo, qué falta, qué se decidió.
 - **Escenario automático** `tests/escenario_controles.gd`: simula toques reales y comprueba selección, órdenes, cámara, formación y pausa. Se ejecuta en CI con Xvfb.
 - **Compilación:** perfil de godot-cpp (`native/build_profile.json`). Compilación limpia de 3 min 50 s → 12 s.
 - **Pendiente de la semana 3:** ruta de 3 puntos (pulsación larga en destino) y menú radial (pulsación larga en unidad), que necesitan colas de órdenes en la simulación. Van a la semana 5 junto a las habilidades.
+
+## 2026-09-28 · Semana 4 (en curso): combate
+- **Decisión:** la simulación GDScript queda **congelada** como referencia del movimiento (paridad con C++). Los sistemas nuevos solo se escriben en C++. El determinismo se verifica con dos simulaciones C++ en paralelo, con replays y, más adelante, con una partida de referencia en el móvil (ARM).
+- **Combate en C++:**
+  - Objetivos automáticos con preferencia por su counter y persecución (con campo de flujo si no hay línea directa).
+  - Cuerpo a cuerpo y matriz de daño; flanco (frontal ×1, lateral ×1,25, trasero ×1,5), altura (×1,15 / ×0,85, +alcance) y virote que ignora la defensa.
+  - Muerte y cráteres (golpes ≥ 60).
+  - Proyectiles sin predicción que golpean al **primer enemigo que cruzan**: quien se aparta de lado esquiva; quien carga de frente recibe la flecha.
+  - Vida en milésimas (daño fraccionario exacto con enteros).
+- **Tests en la simulación real:** determinismo con combate (1500 ticks, dos simulaciones), triángulo de counters a igual coste (asta > caballería > arqueros > asta), ballesta > pesados, flanco trasero ≈ ×1,5, flecha esquivable y flecha que alcanza a quien carga.
+- **Vista:** flechas en vuelo interpoladas, barras de vida, cadáveres que se desvanecen en 30 s y cráteres permanentes. Tocar o arrastrar sobre un enemigo = atacar.
+- **CI:** Godot 4.7 aborta al salir si descubre una GDExtension en la primera importación. Se evita creando `.godot/extension_list.cfg` antes de importar (reproducido y verificado en local).

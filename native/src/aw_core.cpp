@@ -70,9 +70,10 @@ void Grid::nearest_walkable(int64_t cx, int64_t cy, int64_t &ox, int64_t &oy) co
 // ---------- World ----------
 void World::grow() {
 	alive.resize(capacity);
-	for (auto *v : { &owner, &utype, &px, &py, &facing, &state, &hp, &order, &slot_x, &slot_y, &wp_x, &wp_y, &final_facing }) {
+	for (auto *v : { &owner, &utype, &px, &py, &facing, &state, &hp, &order, &slot_x, &slot_y, &wp_x, &wp_y, &final_facing, &target, &cooldown }) {
 		v->resize(capacity);
 	}
+	explicit_target.resize(capacity);
 }
 
 int64_t World::spawn(int64_t p_owner, int64_t p_type, int64_t x, int64_t y, int64_t p_facing, int64_t p_hp) {
@@ -99,6 +100,9 @@ int64_t World::spawn(int64_t p_owner, int64_t p_type, int64_t x, int64_t y, int6
 	wp_x[id] = (int32_t)x;
 	wp_y[id] = (int32_t)y;
 	final_facing[id] = (int32_t)p_facing;
+	target[id] = -1;
+	cooldown[id] = 0;
+	explicit_target[id] = 0;
 	return id;
 }
 
@@ -122,6 +126,7 @@ Command Core::queue_command(Command cmd, int64_t at_tick) {
 }
 
 std::vector<Command> Core::step() {
+	events.clear();
 	std::vector<Command> applied;
 	auto it = queue.find(tick);
 	if (it != queue.end()) {
@@ -135,6 +140,9 @@ std::vector<Command> Core::step() {
 		}
 	}
 	movement_update();
+	if (combat_enabled) {
+		combat_update();
+	}
 	if (tick % 50 == 49) {
 		collect_orders();
 	}
@@ -153,7 +161,19 @@ void Core::apply(const Command &c) {
 			apply_move(ids, c.x, c.y, c.facing, c.formation);
 			break;
 		case CMD_STOP:
-			for (int32_t id : ids) world.state[id] = IDLE;
+			for (int32_t id : ids) {
+				world.state[id] = IDLE;
+				world.target[id] = -1;
+				world.explicit_target[id] = 0;
+			}
+			break;
+		case CMD_ATTACK:
+			if (!world.is_alive(c.target) || world.owner[c.target] == c.player) break;
+			for (int32_t id : ids) {
+				world.state[id] = ATTACKING;
+				world.target[id] = (int32_t)c.target;
+				world.explicit_target[id] = 1;
+			}
 			break;
 		default:
 			break;
@@ -189,6 +209,8 @@ void Core::apply_move(const std::vector<int32_t> &ids, int64_t x, int64_t y, int
 		world.slot_x[id] = (int32_t)slx[i];
 		world.slot_y[id] = (int32_t)sly[i];
 		world.final_facing[id] = (int32_t)facing;
+		world.target[id] = -1;
+		world.explicit_target[id] = 0;
 		int64_t wx, wy;
 		next_waypoint(field, world.px[id], world.py[id], slx[i], sly[i], wx, wy);
 		world.wp_x[id] = (int32_t)wx;
@@ -225,6 +247,14 @@ int64_t Core::state_hash() const {
 		h = mix(h, world.facing[id]);
 		h = mix(h, world.state[id]);
 		h = mix(h, world.hp[id]);
+		if (world.state[id] == ATTACKING) {
+			h = mix(h, world.target[id]);
+			h = mix(h, world.cooldown[id]);
+		}
+	}
+	for (const Shot &sh : shots) {
+		h = mix(h, sh.x);
+		h = mix(h, sh.y);
 	}
 	return h;
 }
@@ -514,6 +544,254 @@ void Core::try_move(int64_t id, int64_t mx, int64_t my) {
 		world.px[id] = (int32_t)nx;
 		world.py[id] = (int32_t)ny;
 	}
+}
+
+// ---------- Combate ----------
+int64_t Core::level_at(int64_t x, int64_t y) const {
+	int64_t cx = std::clamp<int64_t>(x >> SHIFT, 0, grid.w - 1);
+	int64_t cy = std::clamp<int64_t>(y >> SHIFT, 0, grid.h - 1);
+	return grid.height[grid.idx(cx, cy)];
+}
+
+int64_t Core::effective_range(int64_t id, int64_t tgt) const {
+	int64_t t = world.utype[id];
+	int64_t r = types.range[t];
+	// Los tiradores ganan alcance desde la altura (+1 casilla por nivel, máx. 2).
+	if (types.projectile[t] != PROJ_NONE) {
+		int64_t diff = level_at(world.px[id], world.py[id]) - level_at(world.px[tgt], world.py[tgt]);
+		if (diff > 0) r += std::min(diff, rules.range_levels_max) * rules.range_per_level;
+	}
+	return r;
+}
+
+// Objetivo automático: el enemigo más cercano en visión, con preferencia por el que su daño castiga.
+int64_t Core::acquire(int64_t id) const {
+	int64_t t = world.utype[id];
+	int64_t vis = types.vision[t];
+	int64_t cr = (vis >> SHIFT) + 1;
+	int64_t cx = world.px[id] >> SHIFT;
+	int64_t cy = world.py[id] >> SHIFT;
+	int64_t dt = types.dmg_type[t];
+	int64_t best = -1;
+	int64_t best_score = INT64_MAX;
+	for (int64_t oy = -cr; oy <= cr; oy++) {
+		for (int64_t ox = -cr; ox <= cr; ox++) {
+			if (!grid.in_bounds(cx + ox, cy + oy)) continue;
+			for (int64_t o = head_[(cy + oy) * grid.w + cx + ox]; o >= 0; o = next_[o]) {
+				if (world.owner[o] == world.owner[id] || world.alive[o] == 0) continue;
+				int64_t d = length((int64_t)world.px[o] - world.px[id], (int64_t)world.py[o] - world.py[id]);
+				if (d > vis) continue;
+				int64_t arm = types.armor[world.utype[o]];
+				bool pref = (dt == DMG_ASTA && arm == ARM_MONTADA) || (dt == DMG_PERFORANTE && arm == ARM_LIGERA) ||
+						(dt == DMG_PERFORANTE_PESADO && (arm == ARM_PESADA || arm == ARM_MONTADA)) ||
+						(types.mounted[t] && dt == DMG_CORTE && types.projectile[world.utype[o]] != PROJ_NONE);
+				int64_t score = pref ? d * 7 / 10 : d;
+				if (score < best_score || (score == best_score && o < best)) {
+					best_score = score;
+					best = o;
+				}
+			}
+		}
+	}
+	return best;
+}
+
+void Core::chase(int64_t id, int64_t tx, int64_t ty) {
+	int64_t t = world.utype[id];
+	int64_t x = world.px[id];
+	int64_t y = world.py[id];
+	uint8_t terr = grid.terrain_at(x, y);
+	int64_t mult = types.mounted[t] == 1 ? grid.speed_mnt[terr] : grid.speed_inf[terr];
+	int64_t step = std::max<int64_t>(1, (types.speed_tick[t] * mult) >> SHIFT);
+	int64_t gx = tx, gy = ty;
+	if (!line_of_sight(x, y, tx, ty)) {
+		// Sin línea directa: campo de flujo hacia la casilla del objetivo. Es una función pura de esa
+		// casilla, así que la caché no altera el resultado (seguro para guardar/cargar y lockstep).
+		int64_t cell = grid.idx(tx >> SHIFT, ty >> SHIFT);
+		auto it = chase_fields_.find(cell);
+		if (it == chase_fields_.end()) {
+			it = chase_fields_.emplace(cell, flow_field(tx >> SHIFT, ty >> SHIFT)).first;
+		}
+		next_waypoint(it->second, x, y, tx, ty, gx, gy);
+	}
+	int64_t dx = gx - x;
+	int64_t dy = gy - y;
+	int64_t dist = length(dx, dy);
+	if (dist == 0) return;
+	int64_t mv = std::min(step, dist);
+	int64_t nx = x + dx * mv / dist;
+	int64_t ny = y + dy * mv / dist;
+	if (grid.walkable_at(nx, ny)) {
+		x = nx;
+		y = ny;
+	} else if (grid.walkable_at(nx, y)) {
+		x = nx;
+	} else if (grid.walkable_at(x, ny)) {
+		y = ny;
+	}
+	turn(id, atan2_a(dy, dx));
+	world.px[id] = (int32_t)x;
+	world.py[id] = (int32_t)y;
+}
+
+void Core::strike(int64_t atype, int64_t aowner, int64_t fx, int64_t fy, int64_t flevel, int64_t v) {
+	if (!world.is_alive(v)) return;
+	int64_t t = world.utype[v];
+	int64_t dtp = types.dmg_type[atype];
+	// Flanco: ángulo entre hacia dónde mira la víctima y de dónde viene el golpe.
+	int64_t from_ang = atan2_a(fy - world.py[v], fx - world.px[v]);
+	int64_t off = std::llabs(angle_delta(world.facing[v], from_ang));
+	int64_t fl = off >= rules.flank_rear_from ? 2 : (off >= rules.flank_side_from ? 1 : 0);
+	int64_t vl = level_at(world.px[v], world.py[v]);
+	int64_t hm = flevel > vl ? rules.height_up : (flevel < vl ? rules.height_down : 1000);
+	int64_t dmg = types.attack[atype] * 1000;
+	dmg = dmg * rules.matrix[dtp][types.armor[t]] / 1000;
+	dmg = dmg * rules.flank_mult[fl] / 1000;
+	dmg = dmg * hm / 1000;
+	int64_t def = rules.ignores_defense[dtp] ? 0 : types.defense[t] * 1000;
+	dmg = std::max<int64_t>(1000, dmg - def);
+	world.hp[v] -= (int32_t)dmg;
+	events.push_back({ EV_HIT, world.px[v], world.py[v], v, dmg });
+	if (dmg >= rules.crater_from) {
+		events.push_back({ EV_CRATER, world.px[v], world.py[v], dmg, 0 });
+	}
+	(void)aowner;
+	if (world.hp[v] <= 0) kill(v);
+}
+
+void Core::kill(int64_t id) {
+	events.push_back({ EV_DEATH, world.px[id], world.py[id], world.owner[id], world.utype[id] });
+	world.alive[id] = 0;
+	world.state[id] = IDLE;
+	world.target[id] = -1;
+	world.order[id] = -1;
+	world.free_ids.push_back((int32_t)id);
+}
+
+// Distancia² de un punto al segmento AB y posición a lo largo (0..len2) del punto más cercano.
+static int64_t seg_dist2(int64_t px, int64_t py, int64_t ax, int64_t ay, int64_t bx, int64_t by, int64_t &along) {
+	int64_t dx = bx - ax, dy = by - ay;
+	int64_t len2 = dx * dx + dy * dy;
+	int64_t qx = ax, qy = ay;
+	along = 0;
+	if (len2 > 0) {
+		along = std::clamp<int64_t>((px - ax) * dx + (py - ay) * dy, 0, len2);
+		qx = ax + dx * along / len2;
+		qy = ay + dy * along / len2;
+	}
+	int64_t ex = px - qx, ey = py - qy;
+	return ex * ex + ey * ey;
+}
+
+void Core::update_shots() {
+	std::vector<Shot> keep;
+	keep.reserve(shots.size());
+	for (Shot &sh : shots) {
+		int64_t dx = sh.tx - sh.x;
+		int64_t dy = sh.ty - sh.y;
+		int64_t dist = length(dx, dy);
+		bool arrives = dist <= sh.speed;
+		int64_t nx = arrives ? sh.tx : sh.x + dx * sh.speed / dist;
+		int64_t ny = arrives ? sh.ty : sh.y + dy * sh.speed / dist;
+		int64_t area = types.area[sh.atype];
+		if (area > 0) {
+			// Asedio: cae en el punto apuntado y daña a todos (también aliados) en el área.
+			if (arrives) {
+				for (int64_t v = 0; v < world.capacity; v++) {
+					if (world.alive[v] == 0) continue;
+					if (length((int64_t)world.px[v] - sh.tx, (int64_t)world.py[v] - sh.ty) <= area) {
+						strike(sh.atype, sh.owner, sh.sx, sh.sy, sh.level, v);
+					}
+				}
+				continue;
+			}
+		} else {
+			// Flecha o virote: golpea al primer enemigo que cruza en este tramo.
+			// Sin predicción: quien se aparta de lado esquiva; quien carga de frente la recibe.
+			int64_t r = rules.proj_radius[types.projectile[sh.atype]];
+			int64_t r2 = r * r;
+			int64_t best = -1, best_along = INT64_MAX;
+			for (int64_t v = 0; v < world.capacity; v++) {
+				if (world.alive[v] == 0 || world.owner[v] == sh.owner) continue;
+				int64_t along;
+				if (seg_dist2(world.px[v], world.py[v], sh.x, sh.y, nx, ny, along) <= r2 && along < best_along) {
+					best_along = along;
+					best = v;
+				}
+			}
+			if (best >= 0) {
+				strike(sh.atype, sh.owner, sh.sx, sh.sy, sh.level, best);
+				continue;
+			}
+			if (arrives) continue; // fallo: la flecha cae al suelo
+		}
+		sh.x = nx;
+		sh.y = ny;
+		keep.push_back(sh);
+	}
+	shots.swap(keep);
+}
+
+void Core::combat_update() {
+	if (tick % 100 == 0) chase_fields_.clear(); // solo memoria: no cambia resultados
+	// Rejilla espacial del tick para buscar objetivos.
+	head_.assign(grid.w * grid.h, -1);
+	next_.assign(world.capacity, -1);
+	for (int64_t id = 0; id < world.capacity; id++) {
+		if (world.alive[id] == 0) continue;
+		int64_t c = (int64_t)(world.py[id] >> SHIFT) * grid.w + (world.px[id] >> SHIFT);
+		next_[id] = head_[c];
+		head_[c] = (int32_t)id;
+	}
+	for (int64_t id = 0; id < world.capacity; id++) {
+		if (world.alive[id] == 0) continue;
+		int64_t t = world.utype[id];
+		if (types.attack[t] == 0 || !types.attacks_units[t]) continue;
+		if (world.cooldown[id] > 0) world.cooldown[id]--;
+		int64_t tgt = world.target[id];
+		if (tgt >= 0 && !world.is_alive(tgt)) {
+			tgt = -1;
+			world.target[id] = -1;
+			world.explicit_target[id] = 0;
+			if (world.state[id] == ATTACKING) world.state[id] = IDLE;
+		}
+		if (world.state[id] == MOVING) continue; // en marcha no se distrae
+		if (tgt < 0) {
+			if ((tick + id) % 5 != 0) continue;
+			tgt = acquire(id);
+			if (tgt < 0) continue;
+			world.target[id] = (int32_t)tgt;
+			world.explicit_target[id] = 0;
+			world.state[id] = ATTACKING;
+		}
+		int64_t dx = (int64_t)world.px[tgt] - world.px[id];
+		int64_t dy = (int64_t)world.py[tgt] - world.py[id];
+		int64_t dist = length(dx, dy);
+		int64_t reach = effective_range(id, tgt) + types.radius[world.utype[tgt]];
+		if (dist > reach) {
+			if (!world.explicit_target[id] && dist > types.vision[t] + rules.leash_extra) {
+				world.target[id] = -1;
+				world.state[id] = IDLE;
+				continue;
+			}
+			chase(id, world.px[tgt], world.py[tgt]);
+			continue;
+		}
+		if (types.min_range[t] > 0 && dist < types.min_range[t]) continue;
+		turn(id, atan2_a(dy, dx));
+		if (world.cooldown[id] > 0) continue;
+		world.cooldown[id] = (int32_t)types.cadence_ticks[t];
+		int64_t lvl = level_at(world.px[id], world.py[id]);
+		if (types.projectile[t] == PROJ_NONE) {
+			events.push_back({ EV_MELEE, world.px[id], world.py[id], id, tgt });
+			strike(t, world.owner[id], world.px[id], world.py[id], lvl, tgt);
+		} else {
+			int64_t pt = types.projectile[t];
+			shots.push_back({ world.px[id], world.py[id], world.px[id], world.py[id], world.px[tgt], world.py[tgt], rules.proj_speed[pt], world.owner[id], (int32_t)t, (int32_t)lvl });
+			events.push_back({ EV_SHOT, world.px[id], world.py[id], world.px[tgt], world.py[tgt] });
+		}
+	}
+	update_shots();
 }
 
 } // namespace aw

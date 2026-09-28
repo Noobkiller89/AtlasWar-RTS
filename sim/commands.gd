@@ -4,15 +4,20 @@ extends RefCounted
 
 const MOVE := 1
 const STOP := 2
+const ATTACK := 3
 const FACING_AUTO := -1
 
 
 static func move(player: int, ids: PackedInt32Array, x: int, y: int, facing: int = FACING_AUTO, formation: int = 0) -> Dictionary:
-	return {"type": MOVE, "player": player, "ids": ids, "x": x, "y": y, "facing": facing, "formation": formation, "tick": 0, "seq": 0}
+	return {"type": MOVE, "player": player, "ids": ids, "x": x, "y": y, "facing": facing, "formation": formation, "target": -1, "tick": 0, "seq": 0}
 
 
 static func stop(player: int, ids: PackedInt32Array) -> Dictionary:
-	return {"type": STOP, "player": player, "ids": ids, "x": 0, "y": 0, "facing": 0, "formation": 0, "tick": 0, "seq": 0}
+	return {"type": STOP, "player": player, "ids": ids, "x": 0, "y": 0, "facing": 0, "formation": 0, "target": -1, "tick": 0, "seq": 0}
+
+
+static func attack(player: int, ids: PackedInt32Array, target: int) -> Dictionary:
+	return {"type": ATTACK, "player": player, "ids": ids, "x": 0, "y": 0, "facing": 0, "formation": 0, "target": target, "tick": 0, "seq": 0}
 
 
 static func encode(cmds: Array) -> PackedByteArray:
@@ -27,6 +32,7 @@ static func encode(cmds: Array) -> PackedByteArray:
 		b.put_32(c["y"])
 		b.put_32(c["facing"])
 		b.put_u8(c.get("formation", 0))
+		b.put_32(c.get("target", -1))
 		var ids: PackedInt32Array = c["ids"]
 		b.put_u16(ids.size())
 		for id in ids:
@@ -49,6 +55,7 @@ static func decode(bytes: PackedByteArray) -> Array:
 		c["y"] = b.get_32()
 		c["facing"] = b.get_32()
 		c["formation"] = b.get_u8()
+		c["target"] = b.get_32()
 		var ids := PackedInt32Array()
 		for j in b.get_u16():
 			ids.append(b.get_u32())

@@ -4,6 +4,7 @@
 #pragma once
 
 #include <cstdint>
+#include <climits>
 #include <cstdlib>
 #include <string>
 #include <unordered_map>
@@ -113,20 +114,57 @@ struct Grid {
 };
 
 // ---------- Tipos de unidad ----------
+enum DamageType : int { DMG_CORTE, DMG_PERFORANTE, DMG_PERFORANTE_PESADO, DMG_ASTA, DMG_CONTUNDENTE, DMG_COUNT };
+enum ArmorClass : int { ARM_LIGERA, ARM_PESADA, ARM_MONTADA, ARM_ASEDIO, ARM_ESTRUCTURA, ARM_COUNT };
+enum Projectile : int { PROJ_NONE, PROJ_FLECHA, PROJ_VIROTE, PROJ_PIEDRA, PROJ_COUNT };
+
 struct UnitTypes {
 	std::vector<std::string> ids;
 	std::unordered_map<std::string, int> index_of;
-	std::vector<int64_t> speed_tick, radius, turn_tick, max_hp;
+	std::vector<int64_t> speed_tick, radius, turn_tick, max_hp; // max_hp en milésimas
 	std::vector<uint8_t> mounted;
+	// Combate (enteros; distancias en punto fijo, daño en milésimas).
+	std::vector<int64_t> attack, defense, cadence_ticks, range, min_range, vision, area;
+	std::vector<int32_t> dmg_type, armor, projectile;
+	std::vector<uint8_t> attacks_units;
+};
+
+// Reglas de combate (data/reglas/combate.json) convertidas a enteros. Multiplicadores en milésimas.
+struct CombatRules {
+	int64_t matrix[DMG_COUNT][ARM_COUNT] = {};
+	bool ignores_defense[DMG_COUNT] = {};
+	int64_t flank_side_from = 683;  // > 60º: lateral
+	int64_t flank_rear_from = 1366; // > 120º: trasero
+	int64_t flank_mult[3] = { 1000, 1250, 1500 };
+	int64_t height_up = 1150, height_down = 850;
+	int64_t range_per_level = ONE, range_levels_max = 2;
+	int64_t proj_speed[PROJ_COUNT] = { 0, 1229, 1638, 717 }; // por tick
+	int64_t proj_radius[PROJ_COUNT] = { 0, 461, 410, 819 };
+	int64_t crater_from = 60000; // daño (milésimas) de un golpe que deja cráter
+	int64_t leash_extra = 3 * ONE;
+};
+
+struct Shot {
+	int64_t x, y, sx, sy, tx, ty, speed;
+	int32_t owner, atype, level;
+};
+
+enum EventType : int32_t { EV_DEATH = 1, EV_HIT = 2, EV_SHOT = 3, EV_CRATER = 4, EV_MELEE = 5 };
+
+struct Event {
+	int32_t type;
+	int64_t x, y, a, b;
 };
 
 // ---------- Mundo ----------
-enum UnitState : int32_t { IDLE = 0, MOVING = 1 };
+enum UnitState : int32_t { IDLE = 0, MOVING = 1, ATTACKING = 2 };
 
 struct World {
 	int64_t capacity = 0;
 	std::vector<uint8_t> alive;
 	std::vector<int32_t> owner, utype, px, py, facing, state, hp, order, slot_x, slot_y, wp_x, wp_y, final_facing;
+	std::vector<int32_t> target, cooldown;
+	std::vector<uint8_t> explicit_target;
 	std::vector<int32_t> free_ids;
 
 	int64_t spawn(int64_t p_owner, int64_t p_type, int64_t x, int64_t y, int64_t p_facing, int64_t p_hp);
@@ -135,13 +173,13 @@ struct World {
 };
 
 // ---------- Comandos ----------
-enum CommandType : int64_t { CMD_MOVE = 1, CMD_STOP = 2 };
+enum CommandType : int64_t { CMD_MOVE = 1, CMD_STOP = 2, CMD_ATTACK = 3 };
 constexpr int64_t FACING_AUTO = -1;
 
 enum Formation : int64_t { F_LINEA = 0, F_COLUMNA = 1, F_CUADRADO = 2, F_DISPERSA = 3, F_CUNA = 4 };
 
 struct Command {
-	int64_t type = 0, player = 0, x = 0, y = 0, facing = 0, formation = 0, tick = 0, seq = 0;
+	int64_t type = 0, player = 0, x = 0, y = 0, facing = 0, formation = 0, target = -1, tick = 0, seq = 0;
 	std::vector<int32_t> ids;
 };
 
@@ -159,6 +197,10 @@ public:
 	int64_t next_order = 0;
 	std::unordered_map<int64_t, std::vector<Command>> queue;
 	int64_t seq = 0;
+	CombatRules rules;
+	bool combat_enabled = true;
+	std::vector<Shot> shots;
+	std::vector<Event> events; // eventos del último tick (para vista, audio y alertas)
 
 	int64_t spawn_unit(int64_t player, const std::string &type_id, int64_t cx, int64_t cy, int64_t facing);
 	// Devuelve el comando con tick y seq asignados.
@@ -182,6 +224,18 @@ private:
 	void separate();
 	void push_pair(int64_t a, int64_t b);
 	void try_move(int64_t id, int64_t mx, int64_t my);
+	// Combate
+	void combat_update();
+	int64_t acquire(int64_t id) const;
+	int64_t level_at(int64_t x, int64_t y) const;
+	int64_t effective_range(int64_t id, int64_t target) const;
+	void chase(int64_t id, int64_t tx, int64_t ty);
+	void strike(int64_t attacker_type, int64_t attacker_owner, int64_t from_x, int64_t from_y, int64_t from_level, int64_t victim);
+	void update_shots();
+	void kill(int64_t id);
+	// Estado auxiliar del combate (no forma parte del estado de la partida).
+	std::vector<int32_t> head_, next_;
+	std::unordered_map<int64_t, std::vector<int32_t>> chase_fields_;
 };
 
 } // namespace aw

@@ -34,6 +34,10 @@ void AWSim::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("grid_terrain"), &AWSim::grid_terrain);
 	ClassDB::bind_method(D_METHOD("grid_levels"), &AWSim::grid_levels);
 	ClassDB::bind_method(D_METHOD("flow_field", "tx", "ty"), &AWSim::flow_field);
+	ClassDB::bind_method(D_METHOD("set_combat_enabled", "enabled"), &AWSim::set_combat_enabled);
+	ClassDB::bind_method(D_METHOD("get_events"), &AWSim::get_events);
+	ClassDB::bind_method(D_METHOD("get_shots"), &AWSim::get_shots);
+	ClassDB::bind_method(D_METHOD("get_target"), &AWSim::get_target);
 }
 
 void AWSim::setup(const Dictionary &map_def, const Array &units, const Dictionary &rules, int64_t seed_value) {
@@ -54,9 +58,76 @@ void AWSim::setup(const Dictionary &map_def, const Array &units, const Dictionar
 		t.radius.push_back((int64_t)std::round(r * (double)aw::ONE));
 		t.turn_tick.push_back((cls == "montada" || cls == "asedio") ? 256 : 512);
 		t.mounted.push_back(cls == "montada" ? 1 : 0);
-		t.max_hp.push_back((int64_t)u["vida"]);
+		t.max_hp.push_back((int64_t)u["vida"] * 1000);
+		// Combate
+		static const char *DMG[] = { "corte", "perforante", "perforante_pesado", "asta", "contundente" };
+		static const char *ARM[] = { "ligera", "pesada", "montada", "asedio", "estructura" };
+		static const char *PROJ[] = { "", "flecha", "virote", "piedra_asedio" };
+		String tipo = u.get("tipo", "corte");
+		int dt = 0;
+		for (int k = 0; k < aw::DMG_COUNT; k++) if (tipo == DMG[k]) dt = k;
+		int arm = 0;
+		for (int k = 0; k < aw::ARM_COUNT; k++) if (cls == ARM[k]) arm = k;
+		String proj = u.get("proyectil", "");
+		int pr = 0;
+		for (int k = 1; k < aw::PROJ_COUNT; k++) if (proj == PROJ[k]) pr = k;
+		t.attack.push_back((int64_t)u.get("ataque", 0));
+		t.defense.push_back((int64_t)u.get("defensa", 0));
+		t.cadence_ticks.push_back(std::max<int64_t>(1, (int64_t)std::round((double)u.get("cadencia_s", 1.0) * (double)aw::Core::TICK_HZ)));
+		t.range.push_back(fx(u.get("alcance", 0.8)));
+		t.min_range.push_back(fx(u.get("alcance_min", 0)));
+		t.vision.push_back(fx(u.get("vision", 6)));
+		t.area.push_back(fx(u.get("area", 0)));
+		t.dmg_type.push_back(dt);
+		t.armor.push_back(arm);
+		t.projectile.push_back(pr);
+		Array solo = u.get("solo_ataca", Array());
+		t.attacks_units.push_back(solo.has("estructura") ? 0 : 1);
 	}
+	load_rules(rules);
 	core.rng.seed(seed_value);
+}
+
+void AWSim::load_rules(const Dictionary &rules) {
+	static const char *DMG[] = { "corte", "perforante", "perforante_pesado", "asta", "contundente" };
+	static const char *ARM[] = { "ligera", "pesada", "montada", "asedio", "estructura" };
+	aw::CombatRules &r = core.rules;
+	if (rules.has("matriz")) {
+		Dictionary m = rules["matriz"];
+		for (int d = 0; d < aw::DMG_COUNT; d++) {
+			Dictionary row = m.get(DMG[d], Dictionary());
+			for (int a = 0; a < aw::ARM_COUNT; a++) {
+				r.matrix[d][a] = (int64_t)std::round((double)row.get(ARM[a], 1.0) * 1000.0);
+			}
+		}
+	}
+	Dictionary ign = rules.get("ignora_defensa", Dictionary());
+	for (int d = 0; d < aw::DMG_COUNT; d++) r.ignores_defense[d] = (bool)ign.get(DMG[d], false);
+	if (rules.has("flanco")) {
+		Dictionary f = rules["flanco"];
+		r.flank_mult[1] = (int64_t)std::round((double)((Dictionary)f["lateral"])["mult"] * 1000.0);
+		r.flank_mult[2] = (int64_t)std::round((double)((Dictionary)f["trasero"])["mult"] * 1000.0);
+		r.flank_side_from = (int64_t)std::round((double)((Dictionary)f["frontal"])["max_grados"] * 4096.0 / 360.0);
+		r.flank_rear_from = (int64_t)std::round((double)((Dictionary)f["lateral"])["max_grados"] * 4096.0 / 360.0);
+	}
+	if (rules.has("altura")) {
+		Dictionary h = rules["altura"];
+		r.height_up = (int64_t)std::round((double)((Dictionary)h["atacante_mas_alto"])["mult"] * 1000.0);
+		r.height_down = (int64_t)std::round((double)((Dictionary)h["atacante_mas_bajo"])["mult"] * 1000.0);
+		r.range_levels_max = (int64_t)h.get("alcance_extra_max", 2);
+	}
+	if (rules.has("proyectiles")) {
+		static const char *PROJ[] = { "", "flecha", "virote", "piedra_asedio" };
+		Dictionary p = rules["proyectiles"];
+		for (int k = 1; k < aw::PROJ_COUNT; k++) {
+			Dictionary pk = p.get(PROJ[k], Dictionary());
+			r.proj_speed[k] = (int64_t)std::round((double)pk.get("velocidad", 10) * (double)aw::ONE / (double)aw::Core::TICK_HZ);
+			r.proj_radius[k] = fx(pk.get("radio_impacto", 0.45));
+		}
+	}
+	if (rules.has("cadaveres_y_huellas")) {
+		r.crater_from = (int64_t)((Dictionary)rules["cadaveres_y_huellas"]).get("crater_permanente_desde_danio", 60) * 1000;
+	}
 }
 
 void AWSim::build_grid(const Dictionary &map_def, const Dictionary &rules) {
@@ -138,6 +209,7 @@ Dictionary AWSim::queue_command(const Dictionary &cmd, int64_t at_tick) {
 	c.y = cmd["y"];
 	c.facing = cmd["facing"];
 	c.formation = cmd.get("formation", 0);
+	c.target = cmd.get("target", -1);
 	PackedInt32Array ids = cmd["ids"];
 	for (int64_t i = 0; i < ids.size(); i++) {
 		c.ids.push_back(ids[i]);
@@ -160,6 +232,7 @@ void AWSim::step() {
 		d["y"] = c.y;
 		d["facing"] = c.facing;
 		d["formation"] = c.formation;
+		d["target"] = c.target;
 		d["tick"] = c.tick;
 		d["seq"] = c.seq;
 		PackedInt32Array ids;
@@ -205,3 +278,35 @@ PackedInt32Array AWSim::get_hp() const { return to_packed(core.world.hp); }
 PackedByteArray AWSim::grid_terrain() const { return to_bytes(core.grid.terrain); }
 PackedByteArray AWSim::grid_levels() const { return to_bytes(core.grid.height); }
 PackedInt32Array AWSim::flow_field(int64_t tx, int64_t ty) const { return to_packed(core.flow_field(tx, ty)); }
+
+void AWSim::set_combat_enabled(bool enabled) {
+	core.combat_enabled = enabled;
+}
+
+Array AWSim::get_events() const {
+	Array out;
+	for (const aw::Event &e : core.events) {
+		Dictionary d;
+		d["type"] = e.type;
+		d["x"] = e.x;
+		d["y"] = e.y;
+		d["a"] = e.a;
+		d["b"] = e.b;
+		out.push_back(d);
+	}
+	return out;
+}
+
+PackedInt32Array AWSim::get_shots() const {
+	PackedInt32Array out;
+	for (const aw::Shot &s : core.shots) {
+		out.push_back((int32_t)s.x);
+		out.push_back((int32_t)s.y);
+		out.push_back((int32_t)s.tx);
+		out.push_back((int32_t)s.ty);
+		out.push_back(s.atype);
+	}
+	return out;
+}
+
+PackedInt32Array AWSim::get_target() const { return to_packed(core.world.target); }

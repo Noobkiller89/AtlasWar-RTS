@@ -136,12 +136,12 @@ func _tap(pos: Vector2) -> void:
 		return
 	if selection.is_empty():
 		return
-	# Toque en terreno (o enemigo) con selección: mover allí (el ataque llega en la semana 4).
-	var target: Vector3 = _ground(pos)
+	# Toque en un enemigo con selección = atacarlo (concentrar fuego); en terreno = mover.
 	var enemy: int = session.pick_unit(pos, PICK_PX, -1)
 	if enemy >= 0 and session.sim.owner()[enemy] != player:
-		target = session.unit_position(enemy)
-	_issue_move(target, Commands.FACING_AUTO)
+		_issue_attack(enemy)
+		return
+	_issue_move(_ground(pos), Commands.FACING_AUTO)
 
 
 func _finish_order(pos: Vector2) -> void:
@@ -149,7 +149,7 @@ func _finish_order(pos: Vector2) -> void:
 	var to := _ground(pos)
 	var enemy: int = session.pick_unit(pos, PICK_PX, -1)
 	if enemy >= 0 and session.sim.owner()[enemy] != player:
-		_issue_move(session.unit_position(enemy), Commands.FACING_AUTO)
+		_issue_attack(enemy)
 		return
 	var dir := Vector2(to.x - from.x, to.z - from.z)
 	var facing := int(round(fposmod(atan2(dir.y, dir.x), TAU) / TAU * 4096.0)) & 4095
@@ -167,6 +167,13 @@ func _issue_move(target: Vector3, facing: int) -> void:
 	var cmd := Commands.move(player, selection, int(target.x * 1024.0), int(target.z * 1024.0), facing, formation)
 	session.sim.queue_command(cmd)
 	order_issued.emit(session.selection_center(selection), target)
+
+
+func _issue_attack(enemy: int) -> void:
+	if selection.is_empty():
+		return
+	session.sim.queue_command(Commands.attack(player, selection, enemy))
+	order_issued.emit(session.selection_center(selection), session.unit_position(enemy))
 
 
 func _set_selection(ids: PackedInt32Array) -> void:

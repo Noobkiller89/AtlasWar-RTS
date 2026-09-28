@@ -20,6 +20,7 @@ class AWSim : public RefCounted {
 
 	void build_grid(const Dictionary &map_def, const Dictionary &rules);
 	void apply_layer(const Dictionary &layer);
+	void load_rules(const Dictionary &rules);
 
 protected:
 	static void _bind_methods();
@@ -50,6 +51,12 @@ public:
 	PackedByteArray grid_terrain() const;
 	PackedByteArray grid_levels() const;
 	PackedInt32Array flow_field(int64_t tx, int64_t ty) const;
+
+	// Combate.
+	void set_combat_enabled(bool enabled);
+	Array get_events() const;
+	PackedInt32Array get_shots() const;
+	PackedInt32Array get_target() const;
 };
 
 } // namespace godot

@@ -12,6 +12,8 @@ const Pathing = preload("res://sim/pathing.gd")
 func _native(map_def: Dictionary, setup: Array, seed_value: int) -> Object:
 	var n: Object = ClassDB.instantiate("AWSim")
 	n.setup(map_def, Fixture.units(), Fixture.rules(), seed_value)
+	# La referencia GDScript está congelada en el movimiento: sin combate para comparar.
+	n.set_combat_enabled(false)
 	for s: Array in setup:
 		n.spawn_unit(s[0], s[1], s[2], s[3], s[4])
 	return n

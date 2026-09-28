@@ -89,3 +89,16 @@ func grid_terrain() -> PackedByteArray:
 
 func grid_levels() -> PackedByteArray:
 	return _n.grid_levels() if native else _g.grid.height
+
+
+func hp() -> PackedInt32Array:
+	return _n.get_hp() if native else _g.world.hp
+
+
+func events() -> Array:
+	return _n.get_events() if native else []
+
+
+## Proyectiles en vuelo: [x, y, tx, ty, tipo_atacante] × n (punto fijo).
+func shots() -> PackedInt32Array:
+	return _n.get_shots() if native else PackedInt32Array()

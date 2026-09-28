@@ -7,19 +7,22 @@ const SimAdapter = preload("res://game/sim_adapter.gd")
 const RecipeBuilder = preload("res://game/art/recipe_builder.gd")
 const TerrainView = preload("res://game/view/terrain_view.gd")
 const UnitView = preload("res://game/view/unit_view.gd")
+const EffectsView = preload("res://game/view/effects_view.gd")
 const CameraRig = preload("res://game/camera_rig.gd")
 const TouchController = preload("res://game/input/touch_controller.gd")
 const Hud = preload("res://ui/hud.gd")
 const Formation = preload("res://sim/formation.gd")
 const Commands = preload("res://sim/commands.gd")
 
-const VERSION := "0.1.3"
+const VERSION := "0.1.4"
 const TICK_S := 0.1
 const MAP := "res://data/mapas/paso_del_vado.json"
 
 var sim: SimAdapter
 var terrain: TerrainView
 var units_view: UnitView
+var effects: EffectsView
+var _rules: Dictionary
 var cam: CameraRig
 var hud: CanvasLayer
 var controller: Node
@@ -29,6 +32,7 @@ var _tick_us := 0
 var _units: Array
 var _map: Dictionary
 var _demo_step := 0
+var _battle := false
 
 
 static func load_json(path: String) -> Variant:
@@ -39,6 +43,7 @@ func _ready() -> void:
 	_map = load_json(MAP)
 	_units = load_json("res://data/medieval/unidades.json")["unidades"]
 	var rules: Dictionary = load_json("res://data/reglas/combate.json")
+	_rules = rules
 	var recipes: Dictionary = load_json("res://data/arte/recetas.json")
 	var factions: Dictionary = load_json("res://data/medieval/facciones.json")["facciones"]
 	var colors: Array[Color] = [Color(factions["imperio"]["color"]), Color(factions["estepa"]["color"])]
@@ -53,6 +58,9 @@ func _ready() -> void:
 	add_child(units_view)
 	units_view.setup(terrain, recipes, _units, colors)
 	units_view.on_tick(sim)
+	effects = EffectsView.new()
+	add_child(effects)
+	effects.setup(terrain, _units, rules, colors)
 
 	cam = CameraRig.new()
 	add_child(cam)
@@ -71,6 +79,9 @@ func _ready() -> void:
 
 
 func _setup_world() -> void:
+	if "escena=batalla" in OS.get_cmdline_user_args():
+		_setup_battle()
+		return
 	# Imperio (J1, suroeste) y Estepa (J2, noreste): ejércitos de demostración.
 	var imp := ["imp_lancero", "imp_lancero", "imp_legionario", "imp_arquero", "imp_ballestero", "imp_catafracto"]
 	var est := ["est_guerrero", "est_arquero_clan", "est_jinete", "est_arquero_caballo", "est_jinete_hierro", "est_jinete_tormenta"]
@@ -80,6 +91,16 @@ func _setup_world() -> void:
 	for i in 4:
 		sim.spawn_unit(0, "imp_buey", 20 + i, 110, 0)
 		sim.spawn_unit(1, "est_jinete_recolector", 106 + i, 18, 0)
+
+
+## Escena de prueba: dos ejércitos frente a frente en campo abierto junto a la Colina del Cuervo.
+func _setup_battle() -> void:
+	_battle = true
+	var imp := ["imp_lancero", "imp_lancero", "imp_legionario", "imp_arquero", "imp_arquero", "imp_ballestero"]
+	var est := ["est_guerrero", "est_jinete", "est_jinete", "est_arquero_clan", "est_jinete_hierro", "est_arquero_caballo"]
+	for i in 30:
+		sim.spawn_unit(0, imp[i % imp.size()], 36 + i % 10, 100 + i / 10, 3072)
+		sim.spawn_unit(1, est[i % est.size()], 36 + i % 10, 90 - i / 10, 1024)
 
 
 func _place_buildings(recipes: Dictionary, colors: Array[Color]) -> void:
@@ -110,6 +131,7 @@ func _add_hud() -> void:
 	hud = Hud.new()
 	add_child(hud)
 	hud.formation_cycled.connect(_cycle_formation)
+	hud.overlay.draw.connect(func(): effects.draw_health(hud.overlay, cam.camera, sim, units_view.positions))
 
 
 func _add_controls() -> void:
@@ -246,7 +268,10 @@ func _process(delta: float) -> void:
 		sim.step()
 		_tick_us = Time.get_ticks_usec() - t0
 		units_view.on_tick(sim)
-	units_view.render(sim, clampf(_acc / TICK_S, 0.0, 1.0))
+		effects.on_tick(sim)
+	var alpha := clampf(_acc / TICK_S, 0.0, 1.0)
+	units_view.render(sim, alpha)
+	effects.render(alpha, delta)
 	_update_rings()
 	hud.update_orders(cam.camera, delta)
 	hud.info.text = "Atlas War v%s · FPS %d · %s %.2f ms · tick %d" % [
@@ -266,7 +291,7 @@ func _update_rings() -> void:
 
 ## Maniobras automáticas de la Estepa cada 20 s (hasta que llegue la IA).
 func _demo_orders() -> void:
-	if sim.tick() % 200 != 10:
+	if _battle or sim.tick() % 200 != 10:
 		return
 	var targets := [[[48, 84], [80, 44]], [[60, 70], [68, 58]], [[34, 44], [94, 84]], [[30, 98], [98, 30]]]
 	var t: Array = targets[_demo_step % targets.size()]
