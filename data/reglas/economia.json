@@ -1,27 +1,71 @@
 {
-  "_doc": "Economía base (era Medieval). Tasas por aldeano en unidades/s. Ver docs/04_facciones_medieval.md",
-  "capacidad_carga": 10,
-  "tasas_recoleccion": {
-    "bayas": 0.6,
-    "caza": 0.7,
-    "granja": 0.35,
-    "madera": 0.5,
-    "piedra": 0.4,
-    "oro": 0.4,
-    "hierro": 0.35
-  },
+  "_doc": "Economía base (era Medieval): recolección estilo RA2/Generals, conocimiento pasivo, territorio y construcción. Ver docs/02_construccion_bases.md",
   "conocimiento": {
-    "por_aldeano_asignado_s": 0.2,
-    "max_aldeanos_por_edificio": 6,
-    "_doc": "El Conocimiento se genera asignando aldeanos a Biblioteca/Archivo/Universidad/Tótem/Escuela. Coste de oportunidad: no recolectan."
+    "_doc": "No se recolecta: lo generan los edificios de Investigación de forma pasiva.",
+    "por_edificio_s": 0.5
   },
-  "granja": {"infinita": true, "aldeanos_max": 1},
-  "mercado": {"comision_base": 0.30, "precio_inicial_oro_por_100": 100, "variacion_por_transaccion": 0.03},
+  "mercado": {
+    "comision_base": 0.3,
+    "precio_inicial_oro_por_100": 100,
+    "variacion_por_transaccion": 0.03
+  },
   "territorio_radio": {
-    "sede": 16, "fortaleza": 20, "torre": 10, "otros": 8
+    "cuartel_general": 16,
+    "fortaleza": 20,
+    "torre": 10,
+    "baliza": 6,
+    "otros": 7
   },
   "suministro_imperio": {
-    "max": 100, "perdida_cada_s": 3, "recarga_por_s": 5,
-    "sin_suministro": {"ataque": 0.7, "velocidad": 0.8, "vida_cada_5s": -1}
+    "max": 100,
+    "perdida_cada_s": 3,
+    "recarga_por_s": 5,
+    "sin_suministro": {
+      "ataque": 0.7,
+      "velocidad": 0.8,
+      "vida_cada_5s": -1
+    }
+  },
+  "recoleccion": {
+    "_doc": "Estilo RA2/Generals: el recolector carga en el recurso y vuelve a la Refinería/Almacén. Capacidad y velocidad por unidad en unidades.json.",
+    "unidades_por_ciclo": 10,
+    "segundos_por_ciclo": 4,
+    "fuentes": {
+      "campo": {
+        "recurso": "comida",
+        "infinito": true,
+        "mult": 0.8
+      },
+      "bayas": {
+        "recurso": "comida",
+        "mult": 1.2
+      },
+      "caza": {
+        "recurso": "comida",
+        "mult": 1.3
+      },
+      "bosque": {
+        "recurso": "madera",
+        "mult": 1.0
+      },
+      "cantera": {
+        "recurso": "piedra",
+        "mult": 0.9
+      },
+      "mina_oro": {
+        "recurso": "oro",
+        "mult": 0.9
+      },
+      "mina_hierro": {
+        "recurso": "hierro",
+        "mult": 0.8
+      }
+    }
+  },
+  "construccion": {
+    "separacion_minima_casillas": 1,
+    "vida_inicial_obra": 0.1,
+    "reembolso_cancelar_en_obra": 0.5,
+    "venta": 0.5
   }
 }

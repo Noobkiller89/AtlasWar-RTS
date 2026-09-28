@@ -2,11 +2,42 @@
   "_doc": "Identidad y reglas de facción para la era Medieval. Ver docs/04_facciones_medieval.md",
   "era": "medieval",
   "estadios": {
-    "1": {"nombre": "Feudo", "coste": {}, "tiempo_s": 0},
-    "2": {"nombre": "Castillo", "coste": {"comida": 400, "oro": 200, "conocimiento": 150}, "tiempo_s": 90, "requiere_edificios_distintos": 2},
-    "3": {"nombre": "Corona", "coste": {"comida": 800, "oro": 400, "hierro": 150, "conocimiento": 350}, "tiempo_s": 120, "requiere_edificios_distintos": 2, "requiere_de_estadio": 2}
+    "1": {
+      "nombre": "Feudo",
+      "coste": {},
+      "tiempo_s": 0
+    },
+    "2": {
+      "nombre": "Castillo",
+      "coste": {
+        "comida": 400,
+        "oro": 200,
+        "conocimiento": 150
+      },
+      "tiempo_s": 90,
+      "requiere_edificios_distintos": 2
+    },
+    "3": {
+      "nombre": "Corona",
+      "coste": {
+        "comida": 800,
+        "oro": 400,
+        "hierro": 150,
+        "conocimiento": 350
+      },
+      "tiempo_s": 120,
+      "requiere_edificios_distintos": 2,
+      "requiere_de_estadio": 2
+    }
   },
-  "recursos_iniciales": {"comida": 200, "madera": 200, "piedra": 100, "oro": 100, "hierro": 0, "conocimiento": 0},
+  "recursos_iniciales": {
+    "comida": 200,
+    "madera": 200,
+    "piedra": 100,
+    "oro": 100,
+    "hierro": 0,
+    "conocimiento": 0
+  },
   "unidades_iniciales": 5,
   "facciones": {
     "imperio": {
@@ -15,12 +46,39 @@
       "identidad": "Disciplina, fortalezas, logística.",
       "limite_poblacion": 120,
       "pasivas": [
-        {"id": "disciplina", "nombre": "Disciplina", "desc": "Pérdidas de moral -25%."},
-        {"id": "red_suministros", "nombre": "Red de suministros", "desc": "Las unidades militares tienen Suministro (0-100). Fuera de territorio propio pierden 1 cada 3 s (100 = 5 min). Con 0: ataque x0.7, velocidad x0.8, -1 vida cada 5 s. Se recarga +5/s en territorio propio o a 6 casillas de una Carreta de Suministro. A cambio, los convoyes transportan el doble."},
-        {"id": "canteros", "nombre": "Canteros", "desc": "Murallas, torres y puertas cuestan -20% de piedra y se construyen +15% más rápido."}
+        {
+          "id": "disciplina",
+          "nombre": "Disciplina",
+          "desc": "Pérdidas de moral -25%."
+        },
+        {
+          "id": "red_suministros",
+          "nombre": "Red de suministros",
+          "desc": "Las unidades militares tienen Suministro (0-100). Fuera de territorio propio pierden 1 cada 3 s (100 = 5 min). Con 0: ataque x0.7, velocidad x0.8, -1 vida cada 5 s. Se recarga +5/s en territorio propio o a 6 casillas de una Carreta de Suministro. A cambio, los convoyes transportan el doble."
+        },
+        {
+          "id": "canteros",
+          "nombre": "Canteros",
+          "desc": "Murallas, torres y puertas cuestan -20% de piedra y se construyen +15% más rápido."
+        }
       ],
       "debilidad": "Sin caballería ligera. Lento. Mal en mapas abiertos y en guerras de desgaste lejos de casa.",
-      "ia_personalidad": {"agresion": 0.45, "expansion": 0.5, "fortificacion": 0.9, "micro": 0.6, "primer_ataque_min": 8}
+      "ia_personalidad": {
+        "agresion": 0.45,
+        "expansion": 0.5,
+        "fortificacion": 0.9,
+        "micro": 0.6,
+        "primer_ataque_min": 8
+      },
+      "construccion": {
+        "coste": 1.0,
+        "coste_defensas": 0.8,
+        "vida_defensas": 1.25,
+        "velocidad": 1.0,
+        "murallas_dobles": true,
+        "cg_movil_usos": 1,
+        "radio_cg": 16
+      }
     },
     "estepa": {
       "nombre": "Orden de la Estepa",
@@ -28,13 +86,44 @@
       "identidad": "Movilidad, terror, emboscadas.",
       "limite_poblacion": 120,
       "pasivas": [
-        {"id": "saqueo", "nombre": "Saqueo", "desc": "Destruir un edificio enemigo otorga el 30% de su coste. Matar aldeanos o carretas: +10 oro."},
-        {"id": "horda", "nombre": "Horda", "desc": "Unidades montadas se entrenan un 20% más rápido."},
-        {"id": "hijos_de_la_tormenta", "nombre": "Hijos de la tormenta", "desc": "Durante una tormenta, sus unidades que no atacan en 3 s quedan ocultas salvo a 4 casillas del enemigo. El primer golpe desde ocultación hace x1.5 y -15 moral (Emboscada)."},
-        {"id": "campamento_movil", "nombre": "Campamento móvil", "desc": "Ordu y Yurtas pueden empaquetarse (20 s) y moverse (velocidad 0.5)."}
+        {
+          "id": "saqueo",
+          "nombre": "Saqueo",
+          "desc": "Destruir un edificio enemigo otorga el 30% de su coste. Matar recolectores o carretas: +10 oro."
+        },
+        {
+          "id": "horda",
+          "nombre": "Horda",
+          "desc": "Unidades montadas se entrenan un 20% más rápido."
+        },
+        {
+          "id": "hijos_de_la_tormenta",
+          "nombre": "Hijos de la tormenta",
+          "desc": "Durante una tormenta, sus unidades que no atacan en 3 s quedan ocultas salvo a 4 casillas del enemigo. El primer golpe desde ocultación hace x1.5 y -15 moral (Emboscada)."
+        },
+        {
+          "id": "campamento_movil",
+          "nombre": "Campamento móvil",
+          "desc": "No necesita territorio: el Carro de Construcción construye donde esté. Su Cuartel General (Ordu) es un carro que se empaqueta en 10 s y se mueve (velocidad 0.5)."
+        }
       ],
-      "debilidad": "Economía frágil: aldeanos recolectan -10% (salvo caza/ganado). Sin murallas de piedra ni asedio pesado.",
-      "ia_personalidad": {"agresion": 0.9, "expansion": 0.4, "fortificacion": 0.1, "micro": 0.9, "primer_ataque_min": 4}
+      "debilidad": "Economía frágil: Jinetes Recolectores de capacidad baja. Edificios frágiles. Sin murallas de piedra ni asedio pesado.",
+      "ia_personalidad": {
+        "agresion": 0.9,
+        "expansion": 0.4,
+        "fortificacion": 0.1,
+        "micro": 0.9,
+        "primer_ataque_min": 4
+      },
+      "construccion": {
+        "coste": 0.75,
+        "vida": 0.7,
+        "velocidad": 1.0,
+        "sin_territorio": true,
+        "constructor": "est_carro_construccion",
+        "cg_carro": true,
+        "radio_cg": 12
+      }
     },
     "liga": {
       "nombre": "Liga de Ciudades",
@@ -42,13 +131,46 @@
       "identidad": "Comercio, diplomacia, tecnología.",
       "limite_poblacion": 100,
       "pasivas": [
-        {"id": "gremios", "nombre": "Gremios", "desc": "Investigación -20% de tiempo. +10% Conocimiento."},
-        {"id": "movilizacion_lenta", "nombre": "Movilización lenta", "desc": "Unidades militares +20% tiempo de entrenamiento (no aplica a mercenarios)."},
-        {"id": "milicia_de_elite", "nombre": "Milicia de élite", "desc": "Unidades militares +10% vida (ya incluido en sus stats)."},
-        {"id": "almanaque", "nombre": "Almanaque", "desc": "Ve el aviso de tormenta 15 s antes que el resto. Semilla del Control del clima de eras 7-8."}
+        {
+          "id": "gremios",
+          "nombre": "Gremios",
+          "desc": "Investigación -20% de tiempo. +10% Conocimiento."
+        },
+        {
+          "id": "movilizacion_lenta",
+          "nombre": "Movilización lenta",
+          "desc": "Unidades militares +20% tiempo de entrenamiento (no aplica a mercenarios)."
+        },
+        {
+          "id": "milicia_de_elite",
+          "nombre": "Milicia de élite",
+          "desc": "Unidades militares +10% vida (ya incluido en sus stats)."
+        },
+        {
+          "id": "almanaque",
+          "nombre": "Almanaque",
+          "desc": "Ve el aviso de tormenta 15 s antes que el resto. Semilla del Control del clima de eras 7-8."
+        }
       ],
       "debilidad": "Pocas unidades (población 100), caras y lentas de producir. Depende del oro para reaccionar.",
-      "ia_personalidad": {"agresion": 0.35, "expansion": 0.7, "fortificacion": 0.6, "micro": 0.7, "primer_ataque_min": 10}
+      "ia_personalidad": {
+        "agresion": 0.35,
+        "expansion": 0.7,
+        "fortificacion": 0.6,
+        "micro": 0.7,
+        "primer_ataque_min": 10
+      },
+      "construccion": {
+        "coste": 1.2,
+        "vida": 1.15,
+        "velocidad": 1.0,
+        "mejora_extra": true,
+        "radio_cg": 24,
+        "extensores_territorio": [
+          "acueducto (clasica)",
+          "tendido_electrico (industrial)"
+        ]
+      }
     },
     "helios": {
       "nombre": "Compañía Helios",
@@ -57,16 +179,46 @@
       "identidad": "Industria, colonialismo, expansión.",
       "limite_poblacion": 140,
       "pasivas": [
-        {"id": "produccion_en_masa", "nombre": "Producción en masa", "desc": "Unidades marcadas 'lote' se entrenan en lotes de 5: coste -20% por unidad y tiempo total = 3.75x el de una unidad."},
-        {"id": "lonja", "nombre": "Lonja", "desc": "Comisión de mercado 10% (resto: 30%)."},
-        {"id": "legitimidad", "nombre": "Legitimidad", "desc": "Medidor 0-100 (inicio 60). -2 por lote entrenado, -3 por aldeano perdido, -5 por edificio perdido. +1 cada 30 s sin combate en territorio propio. Dividendo en Factoría: 150 oro = +10. Por debajo de 40: cada 90 s, 25% de Revuelta (50% bajo 20). Revuelta: el edificio más lejano de la Factoría entra en huelga (no produce) y aparecen 4 amotinados hostiles. Resolver: matarlos (-5) o pagar 100 oro (+5)."}
+        {
+          "id": "produccion_en_masa",
+          "nombre": "Producción en masa",
+          "desc": "Unidades marcadas 'lote' se entrenan en lotes de 5: coste -20% por unidad y tiempo total = 3.75x el de una unidad."
+        },
+        {
+          "id": "lonja",
+          "nombre": "Lonja",
+          "desc": "Comisión de mercado 10% (resto: 30%)."
+        },
+        {
+          "id": "legitimidad",
+          "nombre": "Legitimidad",
+          "desc": "Medidor 0-100 (inicio 60). -2 por lote entrenado, -3 por recolector perdido, -1 por edificio colocado, -5 por edificio perdido. +1 cada 30 s sin combate en territorio propio. Dividendo en Factoría: 150 oro = +10. Por debajo de 40: cada 90 s, 25% de Revuelta (50% bajo 20). Revuelta: el edificio más lejano de la Factoría entra en huelga (no produce) y aparecen 4 amotinados hostiles. Resolver: matarlos (-5) o pagar 100 oro (+5)."
+        }
       ],
       "debilidad": "Unidades de leva frágiles (-10% vida, incluido). Revueltas si produce sin control.",
-      "ia_personalidad": {"agresion": 0.6, "expansion": 0.9, "fortificacion": 0.4, "micro": 0.4, "primer_ataque_min": 7}
+      "ia_personalidad": {
+        "agresion": 0.6,
+        "expansion": 0.9,
+        "fortificacion": 0.4,
+        "micro": 0.4,
+        "primer_ataque_min": 7
+      },
+      "construccion": {
+        "coste": 1.0,
+        "velocidad": 1.3,
+        "legitimidad_por_edificio": -1,
+        "fabricas_modulares": {
+          "bonus_por_modulo": 0.1,
+          "max": 0.4
+        },
+        "torre_de_mando": true,
+        "radio_cg": 16
+      }
     }
   },
   "cenit": {
     "_doc": "Propuesta: el Cenit no se aplica en escaramuza (equilibrio). En campaña y mapa de conquista, la facción en su era de cenit obtiene -15% coste de su unidad icónica y una tecnología exclusiva gratis.",
     "medieval": "estepa"
-  }
+  },
+  "_doc_construccion": "Modificadores de construcción por facción (brief v2, sección 6). Ver docs/02_construccion_bases.md"
 }

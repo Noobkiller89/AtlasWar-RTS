@@ -1,51 +1,89 @@
 # Construcción de bases
 
-> Estado: modelo RA2 confirmado. Pendiente: energía. Aplica a todas las eras.
+> Estado: alineado con el brief v2 (sección 10). Aplica a todas las eras.
+> Fuente: `docs/brief_maestro_v2.md`. Aquí se concreta con números y reglas implementables.
 
-## Referentes
-- **Red Alert 2:** barra lateral con pestañas (Edificios, Defensas, Infantería, Vehículos). Tocas un icono, se construye "en el aire" y luego lo colocas. Solo se puede construir cerca de edificios propios (radio de construcción). Hay energía, se puede vender y reparar, y el Ingeniero captura edificios. Varias fábricas del mismo tipo aceleran la producción. El MCV despliega una base nueva en otro sitio.
-- **Generals:** constructores físicos (bulldozer o trabajador) que van al sitio. La obra es vulnerable y se puede construir en cualquier lugar. Cada edificio tiene su propia cola de producción.
+## 1. Flujo de construcción (Generals con sidebar de RA2)
+1. **Barra inferior** con pestañas: **Edificios · Unidades · Defensas · Investigación**. Al tocar una pestaña se despliega una rejilla de iconos de 64×64 dp como mínimo. La barra se puede plegar.
+2. **Toque en un icono**: se entra en modo colocación. El fantasma del edificio **sigue al dedo** sobre la rejilla (verde si es válido, rojo si no).
+3. **Al soltar**, se coloca: aparecen **cimientos y andamios** y la construcción avanza sola en el sitio, **sin trabajadores**.
+   - **Coste:** se paga al colocar. Cancelar devuelve el 100 % antes de empezar y el 50 % después.
+   - **Durante la obra:** el edificio tiene el 10 % de su vida al empezar y crece con el avance. El enemigo lo ve y lo puede destruir. Los andamios son la sección más débil.
+   - **Varias obras a la vez:** una por pestaña (Edificios y Defensas en paralelo). El resto queda en cola con los fantasmas ya colocados.
+   - **Muros:** se arrastra una línea con el dedo; se construye por segmentos.
+   - **Girar:** botón ⟳ mientras se coloca.
+   - **Toques:** 1 toque en el icono + 1 arrastre = cumple la regla de 2 toques.
+4. **Cada edificio es individual:** sin parcelas. Hace falta **1 casilla libre** entre edificios (salvo muros y fábricas modulares de Helios).
 
-## Decisión: estilo Red Alert 2 (confirmado por el director)
+## 2. Territorio, visión y dónde construir
+- Cada edificio proyecta un **radio de control**. Dentro de él: **visión completa (sin niebla)** y permiso para construir.
+- Fuera: niebla de guerra. **No se puede construir** salvo con las excepciones de facción.
+- **Los exploradores amplían el territorio:** pueden plantar una **Baliza** (edificio mínimo y barato: 25 madera, 10 s, radio 6, 150 de vida) fuera del territorio. Así "se expande territorio con edificios o con exploradores", como pide el brief. Es barata y frágil.
+- Radios de control de referencia (Medieval): Cuartel General 16, Fortaleza 20, Torre 10, Baliza 6, resto de edificios 6-8. Cada edificio tiene su radio en `data/`.
 
-Construir es un pilar del juego. La base se construye **desde la barra lateral, sin trabajadores que vayan a la obra**, como en RA2. El riesgo económico lo ponen los recolectores y las expansiones, no los constructores.
+### Diferencias por facción (del brief)
 
-### 1. Cómo se construye (2 toques)
-1. Botón **Construir** (abajo a la izquierda). Abre la barra lateral con pestañas: **Economía · Militar · Defensa · Especial · Ejército**.
-2. **Toque en un icono.** El edificio empieza a construirse en la barra (reloj circular sobre el icono) y **se paga poco a poco mientras avanza**, como en RA2. Si no hay recursos, se pausa.
-3. Cuando está **listo**, el icono parpadea. **Toque en el terreno para colocarlo.** Aparece con una animación de montaje de 2 s.
-   - Mientras colocas, se ve la silueta fantasma con la rejilla verde o roja. El botón ⟳ la gira.
-   - **Murallas y empalizadas:** se arrastra una línea con el dedo.
-   - Hay **una cola de construcción por pestaña** (Economía/Militar y Defensa construyen en paralelo, como en RA2).
-   - **Cancelar:** mantener pulsado el icono. Devuelve lo gastado.
+| Facción | Estilo | Regla concreta |
+|---|---|---|
+| **Liga de Ciudades** | Caros pero avanzados | Coste +20 %, vida +15 %, una mejora extra por edificio. Cuartel General con radio +50 % (24). **Acueductos** (Clásica) y **tendido eléctrico** (Industrial): tramos lineales baratos que extienden territorio 4 casillas a cada lado, sin ser edificios completos. |
+| **Imperio del Sol** | Defensas baratas y resistentes | Defensas −20 % de coste y +25 % de vida. **Murallas dobles**: 2 filas, la interior solo recibe daño si la exterior cae. El Ingeniero de Asedio levanta torres de asedio en el campo. **Cuartel General móvil una vez por partida**: se pliega (30 s), se mueve a 0,4 casillas/s y se despliega (30 s). |
+| **Orden de la Estepa** | Baratos pero frágiles | Coste −25 %, vida −30 %. **No necesita territorio**: el **Carro de Construcción** construye en cualquier punto al que llegue (tiene que estar presente mientras dura la obra). Su **Cuartel General es un carro** que se mueve siempre (empaquetar y desempaquetar en 10 s). |
+| **Corporación Helios** | Rápido, legitimidad baja | Construcción +30 % más rápida; cada edificio colocado resta 1 de Legitimidad. **Fábricas modulares**: los edificios de producción adosados comparten cola y ganan +10 % de velocidad por módulo conectado (máx. +40 %). Su **Cuartel General tiene una Torre de Mando** (sección destructible): si cae, toda la base queda paralizada (sin producción ni construcción) hasta repararla. |
 
-### 2. Quién permite construir
-- **El edificio principal de cada era** hace de "patio de construcción": Sede (Piedra → Imperial), Planta de construcción (Industrial y Moderna), Módulo de despliegue (Marte).
-- **Varios edificios principales aceleran la construcción** (+50 % cada uno, como varios patios de construcción en RA2).
-- **Si pierdes todos los edificios principales, no puedes construir más.** Es el objetivo estratégico de la partida.
+## 3. Nodos estructurales y colapso en cadena
+Dos niveles de colapso:
 
-### 3. Dónde se construye
-- Solo dentro del **radio de construcción**: casillas cercanas a edificios propios (Sede 16, Fortaleza 20, Torre 10, otros 8). Se ve en verde. Construir torres o empalizadas hacia fuera amplía el radio, el clásico "tower creep" de RA2.
-- **Base móvil (el MCV de RA2):** una unidad Carreta de Asentamiento (Moderna: vehículo de despliegue) se despliega en un edificio principal nuevo en otra zona del mapa. El Ordu de la Estepa se empaqueta y se mueve siempre.
-- **Excepciones de facción:** el Ingeniero de Asedio del Imperio levanta obras de campo (arietes, torres de asalto, empalizadas) fuera del radio. En Marte, los Nómadas del Polvo construyen sobre vehículos.
+1. **Dentro de un edificio** (secciones): cada edificio tiene secciones con vida propia y una lista de qué sostiene cada una. Si cae una sección de soporte, cae todo lo que cuelga de ella. El asedio puede apuntar a la sección que elija.
+2. **Entre edificios** (nodos de la base): los edificios dependen de nodos. Si cae un nodo, **se desactiva todo lo que depende de él**:
 
-### 4. Tecnologías en los edificios
-Cada edificio muestra, al tocarlo, sus **tecnologías disponibles** junto a su cola de unidades. Investigarlas mejora las unidades de ese edificio (Herrería: armaduras y armas; Establo: estribos y barda; Taller: contrapeso…). Está definido en el árbol tecnológico de cada era, con coste en Conocimiento. Las mejoras se ven en las unidades (armadura nueva, estandarte, color del metal) para que el enemigo lo pueda leer.
+| Nodo | Si cae… |
+|---|---|
+| Cuartel General | La base pierde sus bonus (investigación, reparación, radio extra) y no se pueden colocar edificios nuevos hasta tener otro. |
+| Refinería / Almacén | Sus recolectores no pueden depositar y van a otro depósito si existe. |
+| Fábrica (Taller en Medieval) | No se producen unidades pesadas (asedio). |
+| Torre de energía (desde Industrial) | Las defensas conectadas se apagan. |
 
-### 5. Producción de unidades (lo mejor de ambos)
-- Cada edificio tiene su cola (Generals), **pero** la barra lateral tiene una pestaña **Ejército** para entrenar desde cualquier parte sin buscar el cuartel (RA2). Imprescindible en móvil.
-- Con **varios edificios iguales**, la cola se reparte entre ellos automáticamente (acelera como en RA2).
-- **Punto de reunión:** se toca el edificio y luego un punto del terreno.
+Las dependencias se ven en pantalla: al tocar un nodo, se iluminan las líneas hacia lo que depende de él. Así el jugador puede leer la base del enemigo.
 
-### 6. Vender, reparar y capturar (RA2)
-- **Reparar:** botón de llave inglesa y toque en el edificio (RA2), con coste en el recurso principal del edificio.
-- **Vender o derribar:** devuelve el 50 %. El derribo se hace por secciones (colapso controlado).
-- **Capturar:** los edificios neutrales (aldeas, torres) se capturan con unidades cerca. Desde la era Pólvora, los ingenieros capturan edificios enemigos dañados por debajo del 30 %.
+## 4. Derrota
+El brief dice "si cae el Cuartel General, pierdes" y también que "si cae, la base pierde bonus". **Propuesta para compatibilizarlo:** si no te queda ningún Cuartel General **ni** ninguna unidad capaz de desplegar uno (carro de la Estepa, Cuartel General móvil del Imperio, Carreta de Asentamiento), empieza una **cuenta atrás de 60 s** visible para todos. Si no lo recuperas, pierdes.
 
-### 7. Energía (RA2 y Generals), según la era
-- **Piedra → Imperial:** sin energía.
-- **Industrial y Moderna:** los edificios avanzados consumen energía (centrales de carbón o petróleo). Con déficit, la producción va al 50 % y las defensas se apagan. Las centrales son objetivos prioritarios y **su colapso es en cadena**.
-- **Marte:** la energía es vital (soporte vital, día y noche, tormenta al 10 % solar). Es el sistema principal.
+## 5. Recolección (estilo RA2 / Generals)
+Sustituye a los aldeanos.
+
+1. El recolector sale del Cuartel General o de la Refinería.
+2. Va automáticamente al recurso más cercano del tipo asignado (mina, bosque o campo).
+3. Recolecta, vuelve a la Refinería, deposita y repite. **Control directo**: el jugador puede ordenarle ir a otro recurso o huir.
+
+| Facción | Recolector | Velocidad | Capacidad | Particularidad |
+|---|---|---|---|---|
+| Liga | Carreta | 0,8 | 40 | Lenta, capacidad alta |
+| Imperio | Buey | 0,6 | 25 | **Gratis**: la Refinería o el Cuartel General genera uno cada 45 s hasta 3 por depósito |
+| Estepa | Jinete recolector | 1,8 | 12 | Rápido, capacidad baja, huye solo si le atacan |
+| Helios | Vagoneta | 1,0 | 25 | Puede defender (ataque 5, alcance 4) |
+
+- Recolección: 10 unidades cada 4 s en el recurso (ajustable por tecnología).
+- Los recolectores son **matables** y son el objetivo prioritario del acoso. Las tecnologías aumentan su capacidad, velocidad o blindaje.
+- El **Conocimiento** no se recolecta: lo generan los edificios de Investigación de forma pasiva (Medieval: 0,5/s por edificio, mejorable).
+
+## 6. Producción, investigación y mantenimiento
+- **Pestaña Unidades:** entrena desde cualquier parte del mapa. Con varios edificios iguales, la cola se reparte entre ellos.
+- **Pestaña Investigación:** tecnologías del árbol. Cada una se investiga en su edificio (Herrería, Establo, Taller…) y mejora las unidades de ese edificio. Las mejoras se ven en las unidades.
+- **Punto de reunión:** tocar el edificio y luego el terreno.
+- **Reparar:** botón de llave inglesa + toque en el edificio. Cuesta recursos.
+- **Vender:** devuelve el 50 %. Se derrumba por secciones.
+- **Capturar:** las estructuras neutrales se capturan con unidades cerca sin enemigos. Desde Pólvora, los ingenieros capturan edificios enemigos con menos del 30 % de vida.
+
+## 7. Energía
+Según el brief: **desde la era Industrial** ("Energía como recurso construible"). Las centrales y las torres de energía son nodos: si caen, las defensas conectadas se apagan y la producción va al 50 %. En Marte, la energía es el sistema central.
+
+## 8. Defensas y trampas
+- **Muros:** por segmentos, destruibles por secciones. Puertas que abren solo a los tuyos.
+- **Torretas:** se construyen también en el campo dentro del territorio (antipersona desde Piedra; antitanque y antiaérea en eras modernas).
+- **Búnkeres** (en Medieval: casamatas y torres guarnecibles): la infantería dentro gana +2 de alcance y +3 de defensa.
+- **Trampas** baratas por era: estacas y fosos (Piedra → Medieval), minas (Pólvora en adelante), alambre (Industrial en adelante).
+- **Superarmas** (eras avanzadas): enormes, lentas de construir, visibles y atacables.
 
 ## Pendiente de tu decisión
-1. ¿Quieres energía desde la era Industrial (propuesta) o antes?
+1. La regla de derrota del punto 4.
+2. La Baliza de exploradores del punto 2 como forma de expandir territorio sin edificios completos.

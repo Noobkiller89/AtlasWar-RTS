@@ -11,6 +11,7 @@
 | Multijugador | Sí. | **Simulación determinista lockstep desde la Fase 0.1**: matemáticas en punto fijo, sin física de Godot dentro de la simulación, RNG propio, orden de iteración estable. Añadirlo al final obligaría a reescribir el núcleo. |
 | Arte 3D | Lo hace Claude. | **Arte procedural**: los modelos se definen como "recetas" de datos (primitivas low-poly, paletas por era y facción) que el motor ensambla al cargar. Así el arte también es texto, versionable y moddable, y las 10 eras × 8 facciones salen de variantes y no de modelar cada pieza a mano. |
 | Diseño ya hecho | Se mantienen las unidades, eras, facciones y tecnologías. | `data/` sigue siendo la fuente de verdad. |
+| Brief v2 | Construcción de bases como pilar (sidebar, obra progresiva, territorio con visión, nodos), recolectores por facción en lugar de aldeanos, energía desde Industrial. | `docs/brief_maestro_v2.md` y `docs/02_construccion_bases.md`. La construcción y la recolección entran en la Fase 1. |
 
 ## 2. Reparto de papeles
 
