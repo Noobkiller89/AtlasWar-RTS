@@ -7,6 +7,7 @@ on:
 
 env:
   GODOT_VERSION: 4.7.2
+  GODOT_CPP_TAG: godot-4.5-stable
 
 jobs:
   tests:
@@ -14,6 +15,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar SCons
+        run: pip install scons
+
+      - name: Caché de SCons (Linux)
+        uses: actions/cache@v4
+        with:
+          path: ~/.scons_cache
+          key: scons-linux-${{ env.GODOT_CPP_TAG }}-${{ hashFiles('native/src/**') }}
+          restore-keys: scons-linux-${{ env.GODOT_CPP_TAG }}-
+
+      - name: Compilar extensión nativa (Linux)
+        run: SCONS_CACHE=$HOME/.scons_cache scons platform=linux target=template_debug -j4
 
       - name: Caché de Godot
         id: cache-godot
@@ -36,17 +56,48 @@ jobs:
       - name: Tests
         run: ~/godot/godot --headless --path . -s tests/run_tests.gd
 
+      - name: Documentación generada al día
+        run: |
+          python tools/gen_docs.py
+          git diff --exit-code docs/generado/ || (echo "::error::docs/generado no coincide con data/. Ejecuta python3 tools/gen_docs.py" && exit 1)
+
   android:
     name: APK Android (debug)
     needs: tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar SCons
+        run: pip install scons
+
+      - name: Caché de SCons (Android + Linux)
+        uses: actions/cache@v4
+        with:
+          path: ~/.scons_cache
+          key: scons-android-${{ env.GODOT_CPP_TAG }}-${{ hashFiles('native/src/**') }}
+          restore-keys: scons-android-${{ env.GODOT_CPP_TAG }}-
+
+      - name: Compilar extensión nativa (Android arm64 + arm32, Linux para el editor)
+        run: |
+          NDK_VERSION=$(ls "$ANDROID_HOME/ndk" | sort -V | tail -1)
+          echo "NDK: $NDK_VERSION"
+          export SCONS_CACHE=$HOME/.scons_cache
+          scons platform=android arch=arm64 target=template_debug ndk_version=$NDK_VERSION -j4
+          scons platform=android arch=arm32 target=template_debug ndk_version=$NDK_VERSION -j4
+          scons platform=linux target=template_debug -j4
+          ls -la bin
 
       - name: Caché de Godot y plantillas
         id: cache-godot
@@ -87,6 +138,7 @@ jobs:
           mkdir -p build
           ~/godot/godot --headless --path . --export-debug "Android" build/atlaswar-debug.apk
           ls -la build
+          unzip -l build/atlaswar-debug.apk | grep -E "libatlaswar|lib/" | head -20
 
       - uses: actions/upload-artifact@v4
         with:

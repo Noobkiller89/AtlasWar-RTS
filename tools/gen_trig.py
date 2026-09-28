@@ -26,3 +26,16 @@ out.write_text(
     f"const ATAN_T: PackedInt32Array = {fmt(ATAN_T)}\n"
 )
 print("escrito", out)
+
+hdr = Path(__file__).resolve().parent.parent / "native" / "src" / "trig_tables.h"
+hdr.parent.mkdir(parents=True, exist_ok=True)
+def cfmt(values):
+    return ",\n\t".join(", ".join(str(v) for v in values[i:i + 32]) for i in range(0, len(values), 32))
+hdr.write_text(
+    "// GENERADO por tools/gen_trig.py. No editar a mano.\n#pragma once\n#include <cstdint>\n\n"
+    "namespace aw {\n\n"
+    f"static const int32_t SIN_Q[1025] = {{\n\t{cfmt(SIN_Q)}\n}};\n\n"
+    f"static const int32_t ATAN_T[1025] = {{\n\t{cfmt(ATAN_T)}\n}};\n\n"
+    "} // namespace aw\n"
+)
+print("escrito", hdr)

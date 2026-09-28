@@ -38,8 +38,14 @@ func _init(map_def: Dictionary, units_data: Array, rules: Dictionary, seed_value
 
 ## Crea una unidad en la casilla (cx, cy). Solo para preparar la partida (tick 0).
 func spawn_unit(player: int, type_id: String, cx: int, cy: int, facing: int = 0) -> int:
+	if not types.index_of.has(type_id):
+		return -1
 	var t: int = types.index_of[type_id]
-	return world.spawn(player, t, Fixed.cell_center(cx), Fixed.cell_center(cy), facing, types.max_hp[t])
+	# Fuera del mapa o sobre agua: a la casilla transitable más cercana.
+	var c: Vector2i = grid.nearest_walkable(clampi(cx, 0, grid.w - 1), clampi(cy, 0, grid.h - 1))
+	if c.x < 0:
+		return -1
+	return world.spawn(player, t, Fixed.cell_center(c.x), Fixed.cell_center(c.y), facing, types.max_hp[t])
 
 
 ## Encola un comando para `at_tick` (>= tick actual). Devuelve el comando encolado.

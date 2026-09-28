@@ -3,3 +3,7 @@ build/
 *.tmp
 export_credentials.cfg
 __pycache__/
+bin/
+*.os
+*.o
+.sconsign.dblite

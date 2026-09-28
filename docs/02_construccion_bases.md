@@ -18,7 +18,7 @@
 ## 2. Territorio, visión y dónde construir
 - Cada edificio proyecta un **radio de control**. Dentro de él: **visión completa (sin niebla)** y permiso para construir.
 - Fuera: niebla de guerra. **No se puede construir** salvo con las excepciones de facción.
-- **Los exploradores amplían el territorio:** pueden plantar una **Baliza** (edificio mínimo y barato: 25 madera, 10 s, radio 6, 150 de vida) fuera del territorio. Así "se expande territorio con edificios o con exploradores", como pide el brief. Es barata y frágil.
+- **Los exploradores amplían el territorio (confirmado):** cualquier unidad militar puede plantar una **Baliza** (edificio mínimo y barato: 25 madera, 10 s, radio 6, 150 de vida) fuera del territorio. Así "se expande territorio con edificios o con exploradores", como pide el brief. Es barata y frágil.
 - Radios de control de referencia (Medieval): Cuartel General 16, Fortaleza 20, Torre 10, Baliza 6, resto de edificios 6-8. Cada edificio tiene su radio en `data/`.
 
 ### Diferencias por facción (del brief)
@@ -46,7 +46,7 @@ Dos niveles de colapso:
 Las dependencias se ven en pantalla: al tocar un nodo, se iluminan las líneas hacia lo que depende de él. Así el jugador puede leer la base del enemigo.
 
 ## 4. Derrota
-El brief dice "si cae el Cuartel General, pierdes" y también que "si cae, la base pierde bonus". **Propuesta para compatibilizarlo:** si no te queda ningún Cuartel General **ni** ninguna unidad capaz de desplegar uno (carro de la Estepa, Cuartel General móvil del Imperio, Carreta de Asentamiento), empieza una **cuenta atrás de 60 s** visible para todos. Si no lo recuperas, pierdes.
+El brief dice "si cae el Cuartel General, pierdes" y también que "si cae, la base pierde bonus". **Decisión (confirmada):** si no te queda ningún Cuartel General **ni** ninguna unidad capaz de desplegar uno (carro de la Estepa, Cuartel General móvil del Imperio, Carreta de Asentamiento), empieza una **cuenta atrás de 60 s** visible para todos. Si no lo recuperas, pierdes.
 
 ## 5. Recolección (estilo RA2 / Generals)
 Sustituye a los aldeanos.
@@ -84,6 +84,7 @@ Según el brief: **desde la era Industrial** ("Energía como recurso construible
 - **Trampas** baratas por era: estacas y fosos (Piedra → Medieval), minas (Pólvora en adelante), alambre (Industrial en adelante).
 - **Superarmas** (eras avanzadas): enormes, lentas de construir, visibles y atacables.
 
-## Pendiente de tu decisión
-1. La regla de derrota del punto 4.
-2. La Baliza de exploradores del punto 2 como forma de expandir territorio sin edificios completos.
+## Decisiones confirmadas
+- Regla de derrota del punto 4 (cuenta atrás de 60 s).
+- Baliza plantable por cualquier unidad militar.
+- "Sin energías" en el brief se refiere a mecánicas móviles de espera; la energía como recurso existe desde la era Industrial.
