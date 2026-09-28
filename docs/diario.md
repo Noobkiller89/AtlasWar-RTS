@@ -59,3 +59,17 @@ Una entrada por sesión o semana: qué se hizo, qué falta, qué se decidió.
 - **Tests en la simulación real:** determinismo con combate (1500 ticks, dos simulaciones), triángulo de counters a igual coste (asta > caballería > arqueros > asta), ballesta > pesados, flanco trasero ≈ ×1,5, flecha esquivable y flecha que alcanza a quien carga.
 - **Vista:** flechas en vuelo interpoladas, barras de vida, cadáveres que se desvanecen en 30 s y cráteres permanentes. Tocar o arrastrar sobre un enemigo = atacar.
 - **CI:** Godot 4.7 aborta al salir si descubre una GDExtension en la primera importación. Se evita creando `.godot/extension_list.cfg` antes de importar (reproducido y verificado en local).
+
+## 2026-09-28 · Semana 5 (en curso): carga, formaciones, moral y habilidades
+- **CI en verde por primera vez con la simulación C++:** tests, escenario de controles con Xvfb y APK. El APK incluye `libatlaswar` para arm64 y arm32.
+- **Carga** (Catafracto, Jinete de Hierro, Caballero, Condotiero): tras 5 casillas en línea recta (desviación < 20°), +8 de daño, −15 de moral en radio 1,5 y empuje de 0,6. Recarga de 12 s.
+- **Formaciones con efecto** (datos en `combate.json`):
+  - Cuña: carga ×1,5 y **rompe la Línea** (−20 de moral extra).
+  - Cuadrado: sin flancos, carga recibida ×0,25, el jinete recibe 16 de vuelta y sin pérdida de moral por la carga, pero ×1,25 de flechas.
+  - Línea: +1 de defensa frontal.
+  - Columna: ×1,2 de velocidad y −2 de defensa.
+  - Dispersa: −40 % de daño a distancia.
+- **Moral:** −6 por muerte cercana (−10 si es del mismo grupo), −2/−4 por golpe de flanco o espalda, +3 por baja causada. Regenera 3/s en casa y 0,5/s fuera de combate. Por debajo de 40 vacila; por debajo de 20 **huye a casa sin obedecer** y se reagrupa a 50. El Imperio pierde un 25 % menos (Disciplina).
+- **Habilidades:** Testudo (8 s, −60 % de flechas, ×0,5 de velocidad, recarga de 30 s) y Disparo de Parto (el Arquero a Caballo dispara al galope con ×0,7).
+- **Tests:** 31 en verde. Todos los números se comprueban exactos en la simulación.
+- **Pendiente de la semana 5:** interfaz (grupos de selección, 3 botones de habilidad, indicador de moral).

@@ -170,7 +170,9 @@
     "inmunes": [
       "asedio",
       "estructura"
-    ]
+    ],
+    "desde_casa_radio": 16,
+    "huida_velocidad": 1.15
   },
   "proyectiles": {
     "flecha": {
@@ -229,5 +231,17 @@
   "ignora_defensa": {
     "perforante_pesado": true,
     "_doc": "El virote atraviesa la armadura: defensa_efectiva = 0. Así el ballestero es antiblindaje sin arrasar a la caballería ligera."
+  },
+  "habilidades": {
+    "testudo": {
+      "duracion_s": 8,
+      "recarga_s": 30,
+      "danio_distancia_recibido": 0.4,
+      "velocidad": 0.5,
+      "_doc": "Legionario Solar: -60% daño perforante recibido."
+    },
+    "disparo_parto": {
+      "_doc": "Unidades con 'dispara_en_movimiento' disparan sin detenerse con ese multiplicador de daño."
+    }
   }
 }

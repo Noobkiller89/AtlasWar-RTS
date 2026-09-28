@@ -57,6 +57,10 @@ public:
 	Array get_events() const;
 	PackedInt32Array get_shots() const;
 	PackedInt32Array get_target() const;
+	PackedInt32Array get_morale() const;
+	PackedInt32Array get_formation() const;
+	PackedInt32Array get_ability_until() const;
+	void set_player(int64_t player, int64_t home_cx, int64_t home_cy, double morale_loss);
 };
 
 } // namespace godot

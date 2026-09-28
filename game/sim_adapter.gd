@@ -102,3 +102,13 @@ func events() -> Array:
 ## Proyectiles en vuelo: [x, y, tx, ty, tipo_atacante] × n (punto fijo).
 func shots() -> PackedInt32Array:
 	return _n.get_shots() if native else PackedInt32Array()
+
+
+## Casa del jugador (a donde huyen las unidades) y multiplicador de pérdida de moral (Disciplina).
+func set_player(player: int, home_cx: int, home_cy: int, morale_loss: float) -> void:
+	if native:
+		_n.set_player(player, home_cx, home_cy, morale_loss)
+
+
+func morale() -> PackedInt32Array:
+	return _n.get_morale() if native else PackedInt32Array()

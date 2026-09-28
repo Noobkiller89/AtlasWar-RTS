@@ -78,7 +78,8 @@
         "murallas_dobles": true,
         "cg_movil_usos": 1,
         "radio_cg": 16
-      }
+      },
+      "moral_perdida_mult": 0.75
     },
     "estepa": {
       "nombre": "Orden de la Estepa",

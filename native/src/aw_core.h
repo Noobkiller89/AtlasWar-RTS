@@ -127,6 +127,21 @@ struct UnitTypes {
 	std::vector<int64_t> attack, defense, cadence_ticks, range, min_range, vision, area;
 	std::vector<int32_t> dmg_type, armor, projectile;
 	std::vector<uint8_t> attacks_units;
+	std::vector<uint8_t> charge, testudo;
+	std::vector<int64_t> move_fire; // multiplicador de daño al disparar en marcha (milésimas); 0 = no puede
+};
+
+// Efectos de una formación (combate.json → formaciones). Multiplicadores en milésimas.
+struct FormationFx {
+	int64_t speed = 1000, def_front = 0, def_add = 0, ranged_atk = 1000, melee_atk = 1000, atk_all = 1000;
+	int64_t charge_recv = 1000, charge_bonus = 1000, counter_charge = 0, ranged_recv = 1000, area_recv = 1000;
+	int64_t neighbor_death = 1000;
+	bool no_flanks = false, breaks_line = false;
+};
+
+struct PlayerInfo {
+	int64_t home_x = 0, home_y = 0;   // punto fijo
+	int64_t morale_loss = 1000;       // Disciplina del Imperio: 750
 };
 
 // Reglas de combate (data/reglas/combate.json) convertidas a enteros. Multiplicadores en milésimas.
@@ -142,14 +157,28 @@ struct CombatRules {
 	int64_t proj_radius[PROJ_COUNT] = { 0, 461, 410, 819 };
 	int64_t crater_from = 60000; // daño (milésimas) de un golpe que deja cráter
 	int64_t leash_extra = 3 * ONE;
+	FormationFx formation[5];
+	// Carga
+	int64_t charge_min = 5 * ONE, charge_bonus = 8000, charge_morale = 15000, charge_radius = 1536;
+	int64_t charge_cd_ticks = 120, charge_push = 614, charge_straight = 228; // 20º
+	int64_t break_line_morale = 20000;
+	// Moral (milésimas; 100000 = 100)
+	int64_t morale_max = 100000, waver_below = 40000, flee_below = 20000, rally_at = 50000;
+	int64_t waver_atk = 850, waver_speed = 900;
+	int64_t death_near = 6000, death_group = 10000, death_radius = 5 * ONE;
+	int64_t hit_side = 2000, hit_rear = 4000, kill_bonus = 3000;
+	int64_t regen_home = 300, regen_idle = 50; // por tick
+	int64_t home_radius = 16 * ONE, flee_speed = 1150, calm_ticks = 30;
+	// Testudo
+	int64_t testudo_ticks = 80, testudo_cd = 300, testudo_ranged_recv = 400, testudo_speed = 500;
 };
 
 struct Shot {
-	int64_t x, y, sx, sy, tx, ty, speed;
-	int32_t owner, atype, level;
+	int64_t x, y, sx, sy, tx, ty, speed, mult;
+	int32_t owner, atype, level, shooter;
 };
 
-enum EventType : int32_t { EV_DEATH = 1, EV_HIT = 2, EV_SHOT = 3, EV_CRATER = 4, EV_MELEE = 5 };
+enum EventType : int32_t { EV_DEATH = 1, EV_HIT = 2, EV_SHOT = 3, EV_CRATER = 4, EV_MELEE = 5, EV_CHARGE = 6, EV_FLEE = 7, EV_RALLY = 8 };
 
 struct Event {
 	int32_t type;
@@ -157,7 +186,7 @@ struct Event {
 };
 
 // ---------- Mundo ----------
-enum UnitState : int32_t { IDLE = 0, MOVING = 1, ATTACKING = 2 };
+enum UnitState : int32_t { IDLE = 0, MOVING = 1, ATTACKING = 2, FLEEING = 3 };
 
 struct World {
 	int64_t capacity = 0;
@@ -165,6 +194,7 @@ struct World {
 	std::vector<int32_t> owner, utype, px, py, facing, state, hp, order, slot_x, slot_y, wp_x, wp_y, final_facing;
 	std::vector<int32_t> target, cooldown;
 	std::vector<uint8_t> explicit_target;
+	std::vector<int32_t> morale, formation, charge_dist, heading, charge_cd, last_hit, ability_until, ability_cd;
 	std::vector<int32_t> free_ids;
 
 	int64_t spawn(int64_t p_owner, int64_t p_type, int64_t x, int64_t y, int64_t p_facing, int64_t p_hp);
@@ -173,7 +203,8 @@ struct World {
 };
 
 // ---------- Comandos ----------
-enum CommandType : int64_t { CMD_MOVE = 1, CMD_STOP = 2, CMD_ATTACK = 3 };
+enum CommandType : int64_t { CMD_MOVE = 1, CMD_STOP = 2, CMD_ATTACK = 3, CMD_ABILITY = 4 };
+enum Ability : int64_t { AB_TESTUDO = 1 };
 constexpr int64_t FACING_AUTO = -1;
 
 enum Formation : int64_t { F_LINEA = 0, F_COLUMNA = 1, F_CUADRADO = 2, F_DISPERSA = 3, F_CUNA = 4 };
@@ -198,6 +229,8 @@ public:
 	std::unordered_map<int64_t, std::vector<Command>> queue;
 	int64_t seq = 0;
 	CombatRules rules;
+	PlayerInfo players[8];
+	// Con false: sin combate, moral ni efectos de formación (para la paridad con la referencia GDScript).
 	bool combat_enabled = true;
 	std::vector<Shot> shots;
 	std::vector<Event> events; // eventos del último tick (para vista, audio y alertas)
@@ -229,8 +262,14 @@ private:
 	int64_t acquire(int64_t id) const;
 	int64_t level_at(int64_t x, int64_t y) const;
 	int64_t effective_range(int64_t id, int64_t target) const;
-	void chase(int64_t id, int64_t tx, int64_t ty);
-	void strike(int64_t attacker_type, int64_t attacker_owner, int64_t from_x, int64_t from_y, int64_t from_level, int64_t victim);
+	void chase(int64_t id, int64_t tx, int64_t ty, int64_t speed_mult);
+	int64_t speed_mult(int64_t id) const;
+	void track_charge(int64_t id, int64_t dx, int64_t dy, int64_t moved);
+	// kind: 0 cuerpo a cuerpo, 1 distancia, 2 área. attacker = id del atacante o -1. Devuelve el daño hecho.
+	int64_t strike(int64_t attacker_type, int64_t attacker, int64_t attacker_owner, int64_t from_x, int64_t from_y, int64_t from_level, int64_t victim, int kind, int64_t mult);
+	void charge_impact(int64_t attacker, int64_t victim);
+	void morale_hit(int64_t id, int64_t amount);
+	void morale_update();
 	void update_shots();
 	void kill(int64_t id);
 	// Estado auxiliar del combate (no forma parte del estado de la partida).

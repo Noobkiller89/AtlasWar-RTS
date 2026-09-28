@@ -5,6 +5,8 @@ extends RefCounted
 const MOVE := 1
 const STOP := 2
 const ATTACK := 3
+const ABILITY := 4
+const AB_TESTUDO := 1
 const FACING_AUTO := -1
 
 
@@ -18,6 +20,10 @@ static func stop(player: int, ids: PackedInt32Array) -> Dictionary:
 
 static func attack(player: int, ids: PackedInt32Array, target: int) -> Dictionary:
 	return {"type": ATTACK, "player": player, "ids": ids, "x": 0, "y": 0, "facing": 0, "formation": 0, "target": target, "tick": 0, "seq": 0}
+
+
+static func ability(player: int, ids: PackedInt32Array, ability_id: int) -> Dictionary:
+	return {"type": ABILITY, "player": player, "ids": ids, "x": ability_id, "y": 0, "facing": 0, "formation": 0, "target": -1, "tick": 0, "seq": 0}
 
 
 static func encode(cmds: Array) -> PackedByteArray:

@@ -14,7 +14,7 @@ const Hud = preload("res://ui/hud.gd")
 const Formation = preload("res://sim/formation.gd")
 const Commands = preload("res://sim/commands.gd")
 
-const VERSION := "0.1.4"
+const VERSION := "0.1.5"
 const TICK_S := 0.1
 const MAP := "res://data/mapas/paso_del_vado.json"
 
@@ -49,6 +49,11 @@ func _ready() -> void:
 	var colors: Array[Color] = [Color(factions["imperio"]["color"]), Color(factions["estepa"]["color"])]
 
 	sim = SimAdapter.new(_map, _units, rules, 12345)
+	var faction_ids := ["imperio", "estepa"]
+	for start: Dictionary in _map["inicio"]:
+		var j: int = start["jugador"]
+		var f: Dictionary = factions[faction_ids[j]]
+		sim.set_player(j, int(start["cg"][0]), int(start["cg"][1]), float(f.get("moral_perdida_mult", 1.0)))
 	_setup_world()
 	terrain = TerrainView.new()
 	add_child(terrain)

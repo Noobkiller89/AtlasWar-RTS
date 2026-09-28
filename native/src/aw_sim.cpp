@@ -38,6 +38,10 @@ void AWSim::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_events"), &AWSim::get_events);
 	ClassDB::bind_method(D_METHOD("get_shots"), &AWSim::get_shots);
 	ClassDB::bind_method(D_METHOD("get_target"), &AWSim::get_target);
+	ClassDB::bind_method(D_METHOD("get_morale"), &AWSim::get_morale);
+	ClassDB::bind_method(D_METHOD("get_formation"), &AWSim::get_formation);
+	ClassDB::bind_method(D_METHOD("get_ability_until"), &AWSim::get_ability_until);
+	ClassDB::bind_method(D_METHOD("set_player", "player", "home_cx", "home_cy", "morale_loss"), &AWSim::set_player);
 }
 
 void AWSim::setup(const Dictionary &map_def, const Array &units, const Dictionary &rules, int64_t seed_value) {
@@ -83,6 +87,9 @@ void AWSim::setup(const Dictionary &map_def, const Array &units, const Dictionar
 		t.projectile.push_back(pr);
 		Array solo = u.get("solo_ataca", Array());
 		t.attacks_units.push_back(solo.has("estructura") ? 0 : 1);
+		t.charge.push_back((bool)u.get("carga", false) ? 1 : 0);
+		t.testudo.push_back(String(u.get("activa", "")) == "testudo" ? 1 : 0);
+		t.move_fire.push_back((int64_t)std::round((double)u.get("dispara_en_movimiento", 0.0) * 1000.0));
 	}
 	load_rules(rules);
 	core.rng.seed(seed_value);
@@ -124,6 +131,66 @@ void AWSim::load_rules(const Dictionary &rules) {
 			r.proj_speed[k] = (int64_t)std::round((double)pk.get("velocidad", 10) * (double)aw::ONE / (double)aw::Core::TICK_HZ);
 			r.proj_radius[k] = fx(pk.get("radio_impacto", 0.45));
 		}
+	}
+	auto milli = [](const Dictionary &d, const char *k, double def) { return (int64_t)std::round((double)d.get(k, def) * 1000.0); };
+	if (rules.has("formaciones")) {
+		static const char *F[] = { "linea", "columna", "cuadrado", "dispersa", "cuna" };
+		Dictionary fs = rules["formaciones"];
+		for (int k = 0; k < 5; k++) {
+			Dictionary f = fs.get(F[k], Dictionary());
+			aw::FormationFx &x = r.formation[k];
+			x.speed = milli(f, "velocidad", 1.0);
+			x.def_front = (int64_t)f.get("def_frontal", 0);
+			x.def_add = (int64_t)f.get("defensa_mod", 0);
+			x.ranged_atk = milli(f, "ataque_distancia", 1.0);
+			x.melee_atk = milli(f, "ataque_cuerpo", 1.0);
+			x.atk_all = milli(f, "ataque_mod", 1.0);
+			x.charge_recv = milli(f, "danio_recibido_carga", 1.0);
+			x.charge_bonus = milli(f, "bonus_carga", 1.0);
+			x.counter_charge = milli(f, "contra_carga_mult", 0.0);
+			x.ranged_recv = milli(f, "danio_recibido_distancia", 1.0);
+			x.area_recv = milli(f, "danio_recibido_area", 1.0);
+			x.neighbor_death = milli(f, "moral_muerte_vecina", 1.0);
+			x.no_flanks = (bool)f.get("sin_flancos", false);
+			x.breaks_line = (bool)f.get("rompe_linea", false);
+		}
+	}
+	if (rules.has("carga")) {
+		Dictionary c = rules["carga"];
+		r.charge_min = fx(c.get("distancia_minima", 5));
+		r.charge_bonus = (int64_t)c.get("bonus_danio_base", 8) * 1000;
+		r.charge_morale = -(int64_t)c.get("moral_objetivo", -15) * 1000;
+		r.charge_radius = fx(c.get("radio_moral", 1.5));
+		r.charge_cd_ticks = (int64_t)std::round((double)c.get("recarga_s", 12) * 10.0);
+		r.charge_push = fx(c.get("empuje_casillas", 0.6));
+	}
+	if (rules.has("moral")) {
+		Dictionary m = rules["moral"];
+		Dictionary ev = m.get("eventos", Dictionary());
+		Dictionary rg = m.get("regeneracion_por_s", Dictionary());
+		r.waver_below = (int64_t)m.get("vacilante_bajo", 40) * 1000;
+		r.flee_below = (int64_t)m.get("huida_bajo", 20) * 1000;
+		r.rally_at = (int64_t)m.get("reagrupar_al_llegar_a", 50) * 1000;
+		Dictionary wv = m.get("vacilante_efecto", Dictionary());
+		r.waver_atk = milli(wv, "ataque", 0.85);
+		r.waver_speed = milli(wv, "velocidad", 0.9);
+		r.death_near = -(int64_t)ev.get("muerte_aliada_radio_5", -6) * 1000;
+		r.death_group = -(int64_t)ev.get("muerte_aliada_mismo_grupo", -10) * 1000;
+		r.hit_side = -(int64_t)ev.get("golpe_por_flanco_lateral", -2) * 1000;
+		r.hit_rear = -(int64_t)ev.get("golpe_por_retaguardia", -4) * 1000;
+		r.break_line_morale = -(int64_t)ev.get("ruptura_de_linea", -20) * 1000;
+		r.kill_bonus = (int64_t)ev.get("matar_enemigo", 3) * 1000;
+		r.regen_home = (int64_t)std::round((double)rg.get("en_territorio_propio_sin_combate", 3) * 100.0);
+		r.regen_idle = (int64_t)std::round((double)rg.get("fuera_de_combate", 0.5) * 100.0);
+		r.home_radius = fx(m.get("desde_casa_radio", 16));
+		r.flee_speed = milli(m, "huida_velocidad", 1.15);
+	}
+	if (rules.has("habilidades")) {
+		Dictionary t = ((Dictionary)rules["habilidades"]).get("testudo", Dictionary());
+		r.testudo_ticks = (int64_t)std::round((double)t.get("duracion_s", 8) * 10.0);
+		r.testudo_cd = (int64_t)std::round((double)t.get("recarga_s", 30) * 10.0);
+		r.testudo_ranged_recv = milli(t, "danio_distancia_recibido", 0.4);
+		r.testudo_speed = milli(t, "velocidad", 0.5);
 	}
 	if (rules.has("cadaveres_y_huellas")) {
 		r.crater_from = (int64_t)((Dictionary)rules["cadaveres_y_huellas"]).get("crater_permanente_desde_danio", 60) * 1000;
@@ -310,3 +377,14 @@ PackedInt32Array AWSim::get_shots() const {
 }
 
 PackedInt32Array AWSim::get_target() const { return to_packed(core.world.target); }
+
+PackedInt32Array AWSim::get_morale() const { return to_packed(core.world.morale); }
+PackedInt32Array AWSim::get_formation() const { return to_packed(core.world.formation); }
+PackedInt32Array AWSim::get_ability_until() const { return to_packed(core.world.ability_until); }
+
+void AWSim::set_player(int64_t player, int64_t home_cx, int64_t home_cy, double morale_loss) {
+	if (player < 0 || player >= 8) return;
+	core.players[player].home_x = aw::cell_center(home_cx);
+	core.players[player].home_y = aw::cell_center(home_cy);
+	core.players[player].morale_loss = (int64_t)std::round(morale_loss * 1000.0);
+}

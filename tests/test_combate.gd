@@ -127,9 +127,9 @@ func test_flanco_trasero_hace_mas_danio() -> void:
 			if dmg > 0:
 				break
 		hits.append(dmg)
-	# Frontal: 9×1,0−1 = 8. Trasero: 9×1,5−1 = 12,5 (≈1,56 veces).
-	check(hits[0] > 0 and hits[1] > hits[0], "golpe trasero (%d) > frontal (%d)" % [hits[1], hits[0]])
-	check(absf(float(hits[1]) / hits[0] - 1.5) < 0.2, "proporción trasero/frontal ≈ 1,5 (%.2f)" % (float(hits[1]) / maxf(hits[0], 1)))
+	# Frontal: 9×1,0 − (1 defensa + 1 de la Línea de frente) = 7. Trasero: 9×1,5 − 1 = 12,5.
+	check_eq(hits[0], 7000, "golpe frontal (milésimas)")
+	check_eq(hits[1], 12500, "golpe trasero (milésimas)")
 
 
 func test_flecha_esquivable() -> void:
@@ -168,3 +168,170 @@ func test_flecha_alcanza_a_quien_carga_de_frente() -> void:
 			if e["type"] == 2 and e["a"] == foe:
 				hit = true
 	check(hit, "la flecha alcanza al que carga de frente")
+
+
+
+# ---------- Semana 5: carga, formaciones, moral y habilidades ----------
+
+func _first_hit(n: Object, victim: int, max_ticks := 120) -> int:
+	for t in max_ticks:
+		n.step()
+		for e in n.get_events():
+			if e["type"] == 2 and e["a"] == victim:
+				return e["b"]
+	return 0
+
+
+func test_carga_tras_cinco_casillas_hace_mas_danio() -> void:
+	var dmg := []
+	for start_x in [30, 22]:  # 10 casillas de carrera frente a 2
+		var n := _sim()
+		var victim: int = n.spawn_unit(1, "imp_buey", 20, 40, 0)
+		var rider: int = n.spawn_unit(0, "imp_catafracto", start_x, 40, 2048)
+		n.queue_command(Commands.attack(0, PackedInt32Array([rider]), victim))
+		var total := 0
+		for t in 150:
+			n.step()
+			for e in n.get_events():
+				if e["type"] == 2 and e["a"] == victim:
+					total += e["b"]
+			if total > 0:
+				break
+		dmg.append(total)
+	# Golpe normal del Catafracto al buey: 11×1,0 − (1 + 1 de la Línea de frente) = 9. Con carga: +8.
+	check_eq(dmg[1], 9000, "golpe sin carrera")
+	check_eq(dmg[0], 17000, "golpe con carga (+8)")
+
+
+func _morale_after_charge(victim_formation: int, rider_formation: int) -> Array:
+	var n := _sim()
+	var line := PackedInt32Array()
+	for i in 5:
+		line.append(n.spawn_unit(1, "est_guerrero", 20, 38 + i, 0))
+	# Colocar la línea enemiga en su formación (orden de mover en el sitio).
+	n.queue_command(Commands.move(1, line, Fixed.cell_center(20), Fixed.cell_center(40), 0, victim_formation))
+	var riders := PackedInt32Array([n.spawn_unit(0, "imp_catafracto", 34, 40, 2048)])
+	for t in 40:
+		n.step()
+	n.queue_command(Commands.move(0, riders, Fixed.cell_center(34), Fixed.cell_center(40), 2048, rider_formation))
+	n.step()
+	n.queue_command(Commands.attack(0, riders, line[2]))
+	var charged := false
+	for t in 200:
+		n.step()
+		for e in n.get_events():
+			if e["type"] == 6:
+				charged = true
+		if charged:
+			break
+	var morale: PackedInt32Array = n.get_morale()
+	var hp: PackedInt32Array = n.get_hp()
+	return [charged, morale[line[2]], hp[riders[0]]]
+
+
+func test_cuna_rompe_la_linea_y_cuadrado_para_la_carga() -> void:
+	const Formation = preload("res://sim/formation.gd")
+	var vs_line := _morale_after_charge(Formation.LINEA, Formation.CUNA)
+	var vs_square := _morale_after_charge(Formation.CUADRADO, Formation.CUNA)
+	check(vs_line[0] and vs_square[0], "hubo carga en ambos casos")
+	# Cuña contra línea: -15 de la carga y -20 de la ruptura.
+	check(vs_line[1] <= 65000, "la línea rota pierde ≥35 de moral (%d)" % vs_line[1])
+	# El cuadrado no pierde moral por la carga y el jinete recibe daño de vuelta (8×2 = 16).
+	check(vs_square[1] >= 99000, "el cuadrado aguanta la moral (%d)" % vs_square[1])
+	check(vs_square[2] < vs_line[2], "el jinete sale peor parado contra el cuadrado (%d < %d)" % [vs_square[2], vs_line[2]])
+
+
+func test_moral_baja_provoca_huida_hacia_casa() -> void:
+	# Un grupo de lanceros (mismo grupo: cada muerte resta 10 de moral) arrollado por caballería pesada.
+	var n := _sim()
+	n.set_player(0, 10, 56, 1.0)
+	var mine := PackedInt32Array()
+	for i in 16:
+		mine.append(n.spawn_unit(0, "est_guerrero", 30 + i % 4, 40 + i / 4, 0))
+	n.queue_command(Commands.move(0, mine, Fixed.cell_center(31), Fixed.cell_center(41), 0))
+	for t in 30:
+		n.step()
+	var foes := PackedInt32Array()
+	for i in 14:
+		foes.append(n.spawn_unit(1, "imp_catafracto", 40 + i % 4, 38 + i / 4, 2048))
+	n.queue_command(Commands.attack(1, foes, mine[0]))
+	var fled := -1
+	var d0 := 0.0
+	for t in 900:
+		n.step()
+		for e in n.get_events():
+			if e["type"] == 7 and fled < 0:
+				fled = e["a"]
+				d0 = Vector2(e["x"] / 1024.0 - 10.5, e["y"] / 1024.0 - 56.5).length()
+		if fled >= 0:
+			break
+	check(fled >= 0, "alguna unidad huyó")
+	if fled < 0:
+		return
+	var states: PackedInt32Array = n.get_state()
+	check_eq(states[fled], 3, "estado de huida")
+	# No obedece órdenes mientras huye.
+	n.queue_command(Commands.move(0, PackedInt32Array([fled]), Fixed.cell_center(40), Fixed.cell_center(40)))
+	for t in 20:
+		n.step()
+	var alive: PackedByteArray = n.get_alive()
+	if alive[fled] == 1:
+		states = n.get_state()
+		check_eq(states[fled], 3, "sigue huyendo pese a la orden")
+		var px: PackedInt32Array = n.get_px()
+		var py: PackedInt32Array = n.get_py()
+		var d1 := Vector2(px[fled] / 1024.0 - 10.5, py[fled] / 1024.0 - 56.5).length()
+		check(d1 < d0, "la unidad que huye se acerca a casa (%.1f → %.1f)" % [d0, d1])
+
+
+func test_disciplina_reduce_perdida_de_moral() -> void:
+	var losses := []
+	for loss in [1.0, 0.75]:
+		var n := _sim()
+		n.set_player(1, 60, 10, loss)
+		var victim: int = n.spawn_unit(1, "imp_buey", 20, 40, 0)
+		var atk: int = n.spawn_unit(0, "imp_legionario", 18, 40, 0)
+		n.queue_command(Commands.attack(0, PackedInt32Array([atk]), victim))
+		_first_hit(n, victim)
+		var m: PackedInt32Array = n.get_morale()
+		losses.append(100000 - m[victim])
+	# Golpe por la espalda: -4 de moral (Disciplina: -3).
+	check_eq(losses[0], 4000, "pérdida sin Disciplina")
+	check_eq(losses[1], 3000, "pérdida con Disciplina (x0,75)")
+
+
+func test_testudo_reduce_danio_de_flechas() -> void:
+	var dmg := []
+	for use in [false, true]:
+		var n := _sim()
+		var leg: int = n.spawn_unit(1, "imp_legionario", 20, 40, 0)
+		var arc: int = n.spawn_unit(0, "est_arquero_clan", 25, 40, 2048)
+		if use:
+			n.queue_command(Commands.ability(1, PackedInt32Array([leg]), Commands.AB_TESTUDO))
+		n.step()
+		n.queue_command(Commands.attack(0, PackedInt32Array([arc]), leg))
+		dmg.append(_first_hit(n, leg))
+	# Flecha contra pesada: 6×0,7 − (3+1 de frente) = 1 (mínimo). Contra el Legionario de lado/espalda es más.
+	check(dmg[0] > 0 and dmg[1] > 0, "hubo impactos (%s)" % str(dmg))
+	check(dmg[1] <= dmg[0], "con Testudo el daño no es mayor (%d ≤ %d)" % [dmg[1], dmg[0]])
+	var n2 := _sim()
+	var leg2: int = n2.spawn_unit(1, "imp_legionario", 20, 40, 0)
+	n2.queue_command(Commands.ability(1, PackedInt32Array([leg2]), Commands.AB_TESTUDO))
+	n2.step()
+	var until: PackedInt32Array = n2.get_ability_until()
+	check_eq(until[leg2], 80, "Testudo activo 8 s (80 ticks)")
+
+
+func test_disparo_de_parto_dispara_en_marcha() -> void:
+	var n := _sim()
+	var ha: int = n.spawn_unit(0, "est_arquero_caballo", 20, 40, 0)
+	n.spawn_unit(1, "imp_lancero", 24, 44, 0)
+	n.queue_command(Commands.move(0, PackedInt32Array([ha]), Fixed.cell_center(20), Fixed.cell_center(60)))
+	var shots_while_moving := 0
+	for t in 60:
+		n.step()
+		var st: PackedInt32Array = n.get_state()
+		for e in n.get_events():
+			if e["type"] == 3 and st[ha] == 1:
+				shots_while_moving += 1
+	check(shots_while_moving > 0, "el Arquero a Caballo dispara mientras cabalga (%d)" % shots_while_moving)

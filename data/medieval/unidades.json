@@ -113,7 +113,8 @@
     "edificio": "imp_cuartel",
     "estadio": 2,
     "tecnologia": null
-   }
+   },
+   "activa": "testudo"
   },
   {
    "id": "imp_arquero",
@@ -227,7 +228,8 @@
    "req": {
     "edificio": "imp_establo",
     "estadio": 2
-   }
+   },
+   "carga": true
   },
   {
    "id": "imp_carreta",
@@ -607,7 +609,8 @@
    "req": {
     "edificio": "est_campamento_jinetes",
     "estadio": 2
-   }
+   },
+   "dispara_en_movimiento": 0.7
   },
   {
    "id": "est_jinete_hierro",
@@ -647,7 +650,8 @@
    "req": {
     "edificio": "est_campamento_jinetes",
     "estadio": 2
-   }
+   },
+   "carga": true
   },
   {
    "id": "est_jinete_tormenta",
@@ -1040,7 +1044,8 @@
    "req": {
     "edificio": "liga_condotta",
     "estadio": 2
-   }
+   },
+   "carga": true
   },
   {
    "id": "liga_carroccio",
@@ -1457,7 +1462,8 @@
    "req": {
     "edificio": "hel_establo",
     "estadio": 2
-   }
+   },
+   "carga": true
   },
   {
    "id": "hel_capataz",
