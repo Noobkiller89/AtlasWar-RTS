@@ -201,8 +201,10 @@ def rasterizar(mapa):
                             alt[cy][cx] = c.get("nivel", 2)
                         elif t == "rio":
                             ter[cy][cx], alt[cy][cx] = "agua", 0
-                        elif t in ("vado", "puente", "isla"):
+                        elif t == "vado":
                             ter[cy][cx], alt[cy][cx] = t, 0
+                        elif t in ("puente", "isla"):
+                            ter[cy][cx], alt[cy][cx] = t, 1
                         else:
                             ter[cy][cx] = t
     return ter, alt

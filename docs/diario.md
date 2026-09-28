@@ -22,3 +22,13 @@ Una entrada por sesión o semana: qué se hizo, qué falta, qué se decidió.
 - **Corregido:** crear una unidad fuera del mapa leía memoria inválida en C++. Ahora va a la casilla transitable más cercana (en ambas versiones).
 - **CI:** compila la extensión para Linux (tests) y Android arm64 + arm32 (APK), con caché de SCons. Nuevo paso: la documentación generada debe coincidir con `data/`.
 - **Siguiente:** semana 2, mundo visible (terreno 3D del Paso del Vado, cámara táctil, arte procedural v0).
+
+## 2026-09-28 · Semana 2 (en curso): mundo visible
+- **Hecho:** el juego arranca directamente en *Paso del Vado*:
+  - Terreno 3D escalonado por niveles, río, orillas de barro, puente, isla y bosques instanciados.
+  - Cuarteles generales y 80 unidades generadas con las recetas de `data/arte/recetas.json` (14 modelos por rol y unidades especiales, con color de facción).
+  - Interpolación entre turnos. Cámara ortográfica isométrica: un dedo desplaza, dos dedos hacen zoom.
+  - Los ejércitos maniobran solos cada 20 s hasta que lleguen los controles (semana 3).
+- `game/sim_adapter.gd` usa la simulación C++ si está cargada y, si no, la de GDScript.
+- **Cambio de diseño menor:** el puente y la isla pasan a nivel 1 (a la altura de las orillas) en lugar de 0. Aplicado en C++, GDScript y documentación; la paridad sigue intacta.
+- **Capturas:** `docs/capturas/0.1.2_*.png`.

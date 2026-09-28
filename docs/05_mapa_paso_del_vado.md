@@ -19,7 +19,7 @@
 | Río Atlas | Recorrido (0,6)→(18,20)→(34,38)→(50,48)→(64,64)→(78,80)→(94,90)→(110,108)→(128,122), ancho 4 | Intransitable. Nivel 0 |
 | Orillas de barro | 5 casillas a cada lado del río | Velocidad ×0,6 (montadas ×0,54), sin carga |
 | Puente de Piedra | Dos mitades: (57,71)→(62,66) y (66,62)→(71,57), ancho 3 | Camino. Cada mitad tiene 3 pilares de 1500 de vida; si caen los 3, esa mitad **se derrumba para siempre** |
-| Isla de la Ermita | (64,64), radio 3,5 | Nivel 0. Solo se llega por el puente |
+| Isla de la Ermita | (64,64), radio 3,5 | Nivel 1 (a la altura de las orillas). Solo se llega por el puente |
 | Vado del Norte / Vado del Sur | (34,38) / (94,90), radio 3 | Velocidad ×0,5, −2 de defensa. En tormenta ×0,3 (crecida) |
 | Colina del Cuervo (×2) | (48,84) / (80,44), radio 7 | Nivel 2: +15 % de daño, +1 de alcance, +2 de visión |
 | Loma del Vigía (×2) | (26,50) / (102,78), radio 4 | Nivel 2, domina el vado propio |

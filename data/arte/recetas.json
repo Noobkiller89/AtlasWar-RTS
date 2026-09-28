@@ -1,0 +1,155 @@
+{
+  "_doc": "Recetas de modelos procedurales (arte v0). Cada pieza: forma (caja, cilindro, cono, esfera, prisma), tam [x,y,z] en casillas, pos [x,y,z] (y hacia arriba, -z hacia delante), rot [x,y,z] en grados opcional, color: hex o una clave de paleta ('faccion', 'faccion_osc', 'piel', 'madera', 'metal', 'tela', 'caballo'). Mirando hacia -Z. Ver docs/03 (arte procedural).",
+  "paleta": {
+    "piel": "#c99a74",
+    "madera": "#7a5634",
+    "metal": "#9aa3ab",
+    "tela": "#d8cbb0",
+    "caballo": "#6b4a32",
+    "piedra": "#9c968a",
+    "tejado": "#6e3b2a"
+  },
+  "por_rol": {
+    "recolector": "carro",
+    "infanteria": "infante",
+    "distancia": "arquero",
+    "caballeria": "jinete",
+    "asedio": "ariete",
+    "apoyo": "estandarte",
+    "constructor": "carro"
+  },
+  "por_unidad": {
+    "imp_buey": "buey",
+    "est_jinete_recolector": "jinete_recolector",
+    "est_arquero_caballo": "jinete_arquero",
+    "imp_trebuchet": "trebuchet",
+    "liga_trebuchet": "trebuchet",
+    "est_catapulta": "trebuchet",
+    "hel_bombarda": "bombarda",
+    "imp_legionario": "infante_pesado",
+    "liga_guardia": "infante_pesado",
+    "hel_sargento": "infante_pesado"
+  },
+  "recetas": {
+    "infante": [
+      {"forma": "caja", "tam": [0.26, 0.34, 0.18], "pos": [0, 0.35, 0], "color": "faccion"},
+      {"forma": "caja", "tam": [0.24, 0.2, 0.16], "pos": [0, 0.1, 0], "color": "tela"},
+      {"forma": "esfera", "tam": [0.16, 0.16, 0.16], "pos": [0, 0.6, 0], "color": "piel"},
+      {"forma": "cono", "tam": [0.17, 0.1, 0.17], "pos": [0, 0.71, 0], "color": "metal"},
+      {"forma": "cilindro", "tam": [0.03, 1.1, 0.03], "pos": [0.17, 0.5, -0.05], "color": "madera"},
+      {"forma": "cono", "tam": [0.06, 0.12, 0.06], "pos": [0.17, 1.1, -0.05], "color": "metal"},
+      {"forma": "caja", "tam": [0.05, 0.3, 0.22], "pos": [-0.16, 0.36, -0.02], "color": "faccion_osc"}
+    ],
+    "infante_pesado": [
+      {"forma": "caja", "tam": [0.32, 0.38, 0.22], "pos": [0, 0.36, 0], "color": "metal"},
+      {"forma": "caja", "tam": [0.33, 0.12, 0.23], "pos": [0, 0.28, 0], "color": "faccion"},
+      {"forma": "caja", "tam": [0.26, 0.2, 0.18], "pos": [0, 0.1, 0], "color": "faccion_osc"},
+      {"forma": "esfera", "tam": [0.19, 0.19, 0.19], "pos": [0, 0.64, 0], "color": "metal"},
+      {"forma": "caja", "tam": [0.06, 0.44, 0.3], "pos": [-0.2, 0.38, -0.03], "color": "faccion"},
+      {"forma": "caja", "tam": [0.03, 0.4, 0.04], "pos": [0.19, 0.42, -0.1], "color": "metal"}
+    ],
+    "arquero": [
+      {"forma": "caja", "tam": [0.24, 0.32, 0.17], "pos": [0, 0.34, 0], "color": "faccion"},
+      {"forma": "caja", "tam": [0.22, 0.2, 0.15], "pos": [0, 0.1, 0], "color": "tela"},
+      {"forma": "esfera", "tam": [0.15, 0.15, 0.15], "pos": [0, 0.58, 0], "color": "piel"},
+      {"forma": "cono", "tam": [0.2, 0.12, 0.2], "pos": [0, 0.69, 0], "color": "faccion_osc"},
+      {"forma": "cilindro", "tam": [0.025, 0.7, 0.025], "pos": [-0.16, 0.42, -0.08], "rot": [0, 0, 12], "color": "madera"},
+      {"forma": "caja", "tam": [0.08, 0.26, 0.08], "pos": [0.02, 0.38, 0.12], "color": "madera"}
+    ],
+    "jinete": [
+      {"forma": "caja", "tam": [0.28, 0.26, 0.62], "pos": [0, 0.42, 0], "color": "caballo"},
+      {"forma": "caja", "tam": [0.16, 0.3, 0.16], "pos": [0, 0.62, -0.34], "rot": [-25, 0, 0], "color": "caballo"},
+      {"forma": "caja", "tam": [0.3, 0.12, 0.4], "pos": [0, 0.5, 0.02], "color": "faccion"},
+      {"forma": "cilindro", "tam": [0.06, 0.3, 0.06], "pos": [0.1, 0.15, -0.22], "color": "caballo"},
+      {"forma": "cilindro", "tam": [0.06, 0.3, 0.06], "pos": [-0.1, 0.15, -0.22], "color": "caballo"},
+      {"forma": "cilindro", "tam": [0.06, 0.3, 0.06], "pos": [0.1, 0.15, 0.22], "color": "caballo"},
+      {"forma": "cilindro", "tam": [0.06, 0.3, 0.06], "pos": [-0.1, 0.15, 0.22], "color": "caballo"},
+      {"forma": "caja", "tam": [0.22, 0.3, 0.16], "pos": [0, 0.76, 0.02], "color": "faccion_osc"},
+      {"forma": "esfera", "tam": [0.15, 0.15, 0.15], "pos": [0, 0.97, 0.02], "color": "metal"},
+      {"forma": "cilindro", "tam": [0.03, 1.2, 0.03], "pos": [0.15, 0.85, -0.2], "rot": [-70, 0, 0], "color": "madera"}
+    ],
+    "jinete_arquero": [
+      {"forma": "caja", "tam": [0.26, 0.24, 0.58], "pos": [0, 0.4, 0], "color": "caballo"},
+      {"forma": "caja", "tam": [0.15, 0.28, 0.15], "pos": [0, 0.6, -0.32], "rot": [-25, 0, 0], "color": "caballo"},
+      {"forma": "cilindro", "tam": [0.06, 0.28, 0.06], "pos": [0.09, 0.14, -0.2], "color": "caballo"},
+      {"forma": "cilindro", "tam": [0.06, 0.28, 0.06], "pos": [-0.09, 0.14, -0.2], "color": "caballo"},
+      {"forma": "cilindro", "tam": [0.06, 0.28, 0.06], "pos": [0.09, 0.14, 0.2], "color": "caballo"},
+      {"forma": "cilindro", "tam": [0.06, 0.28, 0.06], "pos": [-0.09, 0.14, 0.2], "color": "caballo"},
+      {"forma": "caja", "tam": [0.2, 0.28, 0.15], "pos": [0, 0.72, 0.02], "color": "faccion"},
+      {"forma": "esfera", "tam": [0.14, 0.14, 0.14], "pos": [0, 0.92, 0.02], "color": "piel"},
+      {"forma": "cono", "tam": [0.17, 0.12, 0.17], "pos": [0, 1.02, 0.02], "color": "faccion_osc"},
+      {"forma": "cilindro", "tam": [0.025, 0.6, 0.025], "pos": [-0.17, 0.78, -0.02], "rot": [0, 0, 10], "color": "madera"}
+    ],
+    "jinete_recolector": [
+      {"forma": "caja", "tam": [0.24, 0.22, 0.54], "pos": [0, 0.38, 0], "color": "caballo"},
+      {"forma": "caja", "tam": [0.14, 0.26, 0.14], "pos": [0, 0.56, -0.3], "rot": [-25, 0, 0], "color": "caballo"},
+      {"forma": "cilindro", "tam": [0.05, 0.26, 0.05], "pos": [0.08, 0.13, -0.19], "color": "caballo"},
+      {"forma": "cilindro", "tam": [0.05, 0.26, 0.05], "pos": [-0.08, 0.13, -0.19], "color": "caballo"},
+      {"forma": "cilindro", "tam": [0.05, 0.26, 0.05], "pos": [0.08, 0.13, 0.19], "color": "caballo"},
+      {"forma": "cilindro", "tam": [0.05, 0.26, 0.05], "pos": [-0.08, 0.13, 0.19], "color": "caballo"},
+      {"forma": "caja", "tam": [0.36, 0.16, 0.2], "pos": [0, 0.52, 0.16], "color": "tela"},
+      {"forma": "caja", "tam": [0.18, 0.26, 0.14], "pos": [0, 0.68, -0.02], "color": "faccion"},
+      {"forma": "esfera", "tam": [0.13, 0.13, 0.13], "pos": [0, 0.87, -0.02], "color": "piel"}
+    ],
+    "buey": [
+      {"forma": "caja", "tam": [0.34, 0.3, 0.7], "pos": [0, 0.38, 0], "color": "#8a6a48"},
+      {"forma": "caja", "tam": [0.22, 0.2, 0.2], "pos": [0, 0.45, -0.42], "color": "#7a5a3a"},
+      {"forma": "cono", "tam": [0.05, 0.14, 0.05], "pos": [0.12, 0.6, -0.44], "rot": [0, 0, -40], "color": "tela"},
+      {"forma": "cono", "tam": [0.05, 0.14, 0.05], "pos": [-0.12, 0.6, -0.44], "rot": [0, 0, 40], "color": "tela"},
+      {"forma": "cilindro", "tam": [0.08, 0.24, 0.08], "pos": [0.12, 0.12, -0.24], "color": "#7a5a3a"},
+      {"forma": "cilindro", "tam": [0.08, 0.24, 0.08], "pos": [-0.12, 0.12, -0.24], "color": "#7a5a3a"},
+      {"forma": "cilindro", "tam": [0.08, 0.24, 0.08], "pos": [0.12, 0.12, 0.24], "color": "#7a5a3a"},
+      {"forma": "cilindro", "tam": [0.08, 0.24, 0.08], "pos": [-0.12, 0.12, 0.24], "color": "#7a5a3a"},
+      {"forma": "caja", "tam": [0.4, 0.14, 0.3], "pos": [0, 0.6, 0.12], "color": "faccion"}
+    ],
+    "carro": [
+      {"forma": "caja", "tam": [0.5, 0.22, 0.7], "pos": [0, 0.36, 0], "color": "madera"},
+      {"forma": "caja", "tam": [0.52, 0.18, 0.5], "pos": [0, 0.56, 0.06], "color": "faccion"},
+      {"forma": "cilindro", "tam": [0.3, 0.06, 0.3], "pos": [0.28, 0.18, -0.2], "rot": [0, 0, 90], "color": "madera"},
+      {"forma": "cilindro", "tam": [0.3, 0.06, 0.3], "pos": [-0.28, 0.18, -0.2], "rot": [0, 0, 90], "color": "madera"},
+      {"forma": "cilindro", "tam": [0.3, 0.06, 0.3], "pos": [0.28, 0.18, 0.22], "rot": [0, 0, 90], "color": "madera"},
+      {"forma": "cilindro", "tam": [0.3, 0.06, 0.3], "pos": [-0.28, 0.18, 0.22], "rot": [0, 0, 90], "color": "madera"},
+      {"forma": "caja", "tam": [0.05, 0.05, 0.45], "pos": [0, 0.3, -0.55], "color": "madera"}
+    ],
+    "estandarte": [
+      {"forma": "caja", "tam": [0.24, 0.34, 0.17], "pos": [0, 0.34, 0], "color": "faccion_osc"},
+      {"forma": "caja", "tam": [0.22, 0.2, 0.15], "pos": [0, 0.1, 0], "color": "tela"},
+      {"forma": "esfera", "tam": [0.15, 0.15, 0.15], "pos": [0, 0.58, 0], "color": "piel"},
+      {"forma": "cilindro", "tam": [0.03, 1.3, 0.03], "pos": [0.14, 0.65, 0], "color": "madera"},
+      {"forma": "caja", "tam": [0.02, 0.34, 0.3], "pos": [0.14, 1.14, 0.16], "color": "faccion"}
+    ],
+    "ariete": [
+      {"forma": "caja", "tam": [0.7, 0.3, 1.2], "pos": [0, 0.3, 0], "color": "madera"},
+      {"forma": "prisma", "tam": [0.8, 0.4, 1.25], "pos": [0, 0.65, 0], "color": "faccion_osc"},
+      {"forma": "cilindro", "tam": [0.16, 1.5, 0.16], "pos": [0, 0.35, -0.2], "rot": [90, 0, 0], "color": "#5a4028"},
+      {"forma": "cono", "tam": [0.2, 0.2, 0.2], "pos": [0, 0.35, -1.0], "rot": [-90, 0, 0], "color": "metal"}
+    ],
+    "trebuchet": [
+      {"forma": "caja", "tam": [0.8, 0.14, 1.0], "pos": [0, 0.1, 0], "color": "madera"},
+      {"forma": "caja", "tam": [0.08, 1.0, 0.08], "pos": [0.3, 0.6, 0], "color": "madera"},
+      {"forma": "caja", "tam": [0.08, 1.0, 0.08], "pos": [-0.3, 0.6, 0], "color": "madera"},
+      {"forma": "caja", "tam": [0.06, 0.06, 1.5], "pos": [0, 1.1, 0.1], "rot": [30, 0, 0], "color": "#5a4028"},
+      {"forma": "caja", "tam": [0.3, 0.3, 0.3], "pos": [0, 0.85, 0.62], "color": "piedra"},
+      {"forma": "caja", "tam": [0.62, 0.1, 0.1], "pos": [0, 1.1, 0], "color": "faccion"}
+    ],
+    "bombarda": [
+      {"forma": "caja", "tam": [0.6, 0.2, 1.0], "pos": [0, 0.15, 0], "color": "madera"},
+      {"forma": "cilindro", "tam": [0.34, 1.1, 0.34], "pos": [0, 0.42, -0.1], "rot": [80, 0, 0], "color": "#4a4a4a"},
+      {"forma": "cilindro", "tam": [0.4, 0.1, 0.4], "pos": [0, 0.44, 0.3], "rot": [80, 0, 0], "color": "faccion"}
+    ],
+    "cuartel_general": [
+      {"forma": "caja", "tam": [4.4, 0.4, 4.4], "pos": [0, 0.2, 0], "color": "piedra"},
+      {"forma": "caja", "tam": [3.4, 1.6, 3.0], "pos": [0, 1.2, 0], "color": "tela"},
+      {"forma": "prisma", "tam": [3.6, 1.2, 3.2], "pos": [0, 2.6, 0], "color": "tejado"},
+      {"forma": "caja", "tam": [1.0, 3.2, 1.0], "pos": [1.4, 1.6, 1.4], "color": "piedra"},
+      {"forma": "cono", "tam": [1.2, 1.0, 1.2], "pos": [1.4, 3.7, 1.4], "color": "faccion"},
+      {"forma": "cilindro", "tam": [0.06, 1.6, 0.06], "pos": [-1.5, 3.0, -1.2], "color": "madera"},
+      {"forma": "caja", "tam": [0.04, 0.6, 0.9], "pos": [-1.5, 3.4, -0.75], "color": "faccion"}
+    ],
+    "arbol": [
+      {"forma": "cilindro", "tam": [0.14, 0.5, 0.14], "pos": [0, 0.25, 0], "color": "#5a3f28"},
+      {"forma": "cono", "tam": [0.9, 1.1, 0.9], "pos": [0, 0.95, 0], "color": "#2f5a2a"},
+      {"forma": "cono", "tam": [0.7, 0.9, 0.7], "pos": [0, 1.45, 0], "color": "#3a6a30"}
+    ]
+  }
+}

@@ -104,10 +104,10 @@ void AWSim::apply_layer(const Dictionary &layer) {
 		t = aw::BARRO;
 	} else if (kind == "puente") {
 		t = aw::PUENTE;
-		level = 0;
+		level = 1;
 	} else if (kind == "isla") {
 		t = aw::LLANO;
-		level = 0;
+		level = 1;
 	} else {
 		UtilityFunctions::push_error("capa de mapa desconocida: ", kind);
 		return;

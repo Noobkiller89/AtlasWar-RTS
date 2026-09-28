@@ -100,10 +100,10 @@ func _apply_layer(layer: Dictionary) -> void:
 			t = BARRO
 		"puente":
 			t = PUENTE
-			level = 0
+			level = 1
 		"isla":
 			t = LLANO
-			level = 0
+			level = 1
 		_:
 			push_error("capa de mapa desconocida: " + kind)
 			return

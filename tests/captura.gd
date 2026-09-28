@@ -10,7 +10,7 @@ func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	var scene_path := args[0] if args.size() > 0 else "res://game/main.tscn"
 	_out = args[1] if args.size() > 1 else "captura.png"
-	if args.size() > 2:
+	if args.size() > 2 and args[2].is_valid_int():
 		_frames_left = int(args[2])
 	root.add_child((load(scene_path) as PackedScene).instantiate())
 
