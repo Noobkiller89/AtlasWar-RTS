@@ -335,3 +335,23 @@ func test_disparo_de_parto_dispara_en_marcha() -> void:
 			if e["type"] == 3 and st[ha] == 1:
 				shots_while_moving += 1
 	check(shots_while_moving > 0, "el Arquero a Caballo dispara mientras cabalga (%d)" % shots_while_moving)
+
+
+
+func test_ataque_en_marcha_combate_y_sigue() -> void:
+	var n := _sim()
+	var mine := PackedInt32Array()
+	for i in 4:
+		mine.append(n.spawn_unit(0, "imp_legionario", 10, 38 + i, 0))
+	var foe: int = n.spawn_unit(1, "imp_buey", 18, 40, 0)
+	n.queue_command(Commands.move(0, mine, Fixed.cell_center(30), Fixed.cell_center(40), 0, 0, true))
+	var fought := false
+	for t in 600:
+		n.step()
+		for e in n.get_events():
+			if e["type"] == 1:
+				fought = true
+	var alive: PackedByteArray = n.get_alive()
+	check(fought and alive[foe] == 0, "combatieron por el camino y mataron al enemigo")
+	var px: PackedInt32Array = n.get_px()
+	check(px[mine[0]] / 1024 >= 27, "retomaron la marcha hasta el destino (x=%d)" % (px[mine[0]] / 1024))

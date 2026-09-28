@@ -14,7 +14,7 @@ const Hud = preload("res://ui/hud.gd")
 const Formation = preload("res://sim/formation.gd")
 const Commands = preload("res://sim/commands.gd")
 
-const VERSION := "0.1.5"
+const VERSION := "0.1.6"
 const TICK_S := 0.1
 const MAP := "res://data/mapas/paso_del_vado.json"
 
@@ -81,6 +81,9 @@ func _ready() -> void:
 	_add_light()
 	_add_hud()
 	_add_controls()
+	# En móvil, el 3D se dibuja al 80 % de la resolución (la interfaz sigue nítida).
+	if OS.get_name() == "Android":
+		get_viewport().scaling_3d_scale = 0.8
 
 
 func _setup_world() -> void:
@@ -145,7 +148,14 @@ func _add_controls() -> void:
 	controller.overlay = hud.overlay
 	add_child(controller)
 	controller.selection_changed.connect(_on_selection)
-	controller.order_issued.connect(func(a, b): hud.add_order_line(a, b))
+	controller.order_issued.connect(func(a, b, atk): hud.add_order_line(a, b, atk))
+	controller.radial_requested.connect(_open_radial)
+	hud.radial.chosen.connect(_on_radial)
+	hud.select_army.connect(func(): controller.set_selection(army(0)))
+	hud.area_mode_toggled.connect(func(on): controller.area_mode = on)
+	hud.engage_toggled.connect(func(on): controller.engage = on)
+	hud.minimap.setup(sim.grid_size(), sim.grid_terrain(), sim.grid_levels())
+	hud.minimap.jump_to.connect(func(c: Vector2): cam.look_at_cell(c.x, c.y))
 	# Anillos de selección: un disco plano por unidad seleccionada.
 	var disc := CylinderMesh.new()
 	disc.top_radius = 0.42
@@ -166,21 +176,55 @@ func _add_controls() -> void:
 
 # ---------- Consultas para el controlador ----------
 
-## Unidad más cercana a una posición de pantalla (dentro de max_px). owner_filter -1 = cualquiera.
-func pick_unit(screen: Vector2, max_px: float, owner_filter: int) -> int:
+## Unidad más cercana a una posición de pantalla (dentro de max_px).
+## owner_filter -1 = cualquiera; exclude_owner = descartar las de ese jugador (p. ej. para buscar enemigos).
+func pick_unit(screen: Vector2, max_px: float, owner_filter: int, exclude_owner := -1) -> int:
+	return _pick(screen, max_px, owner_filter, exclude_owner)[0]
+
+
+## Distancia en píxeles a la unidad más cercana que cumple el filtro (INF si no hay).
+func pick_distance(screen: Vector2, max_px: float, owner_filter: int, exclude_owner := -1) -> float:
+	return _pick(screen, max_px, owner_filter, exclude_owner)[1]
+
+
+func _pick(screen: Vector2, max_px: float, owner_filter: int, exclude_owner: int) -> Array:
 	var alive := sim.alive()
 	var owners := sim.owner()
 	var best := -1
 	var best_d := max_px
 	var pos: PackedVector3Array = units_view.positions
 	for id in pos.size():
-		if alive[id] == 0 or (owner_filter >= 0 and owners[id] != owner_filter):
+		if alive[id] == 0 or (owner_filter >= 0 and owners[id] != owner_filter) or owners[id] == exclude_owner:
 			continue
 		var d := cam.camera.unproject_position(pos[id] + Vector3(0, 0.4, 0)).distance_to(screen)
 		if d < best_d:
 			best_d = d
 			best = id
-	return best
+	return [best, best_d if best >= 0 else INF]
+
+
+func units_in_screen_rect(player: int, rect: Rect2) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var alive := sim.alive()
+	var owners := sim.owner()
+	var types := sim.utype()
+	var pos: PackedVector3Array = units_view.positions
+	for id in pos.size():
+		if alive[id] == 1 and owners[id] == player and _units[types[id]]["rol"] != "recolector" \
+				and rect.has_point(cam.camera.unproject_position(pos[id] + Vector3(0, 0.4, 0))):
+			out.append(id)
+	return out
+
+
+func army(player: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var alive := sim.alive()
+	var owners := sim.owner()
+	var types := sim.utype()
+	for id in alive.size():
+		if alive[id] == 1 and owners[id] == player and _units[types[id]]["rol"] != "recolector":
+			out.append(id)
+	return out
 
 
 func units_on_screen(player: int, type_index: int) -> PackedInt32Array:
@@ -250,6 +294,45 @@ func _formation_options(ids: PackedInt32Array) -> Array:
 	return [Formation.LINEA, Formation.COLUMNA, Formation.DISPERSA]
 
 
+const FORMATION_NAMES := {0: "▭ Línea", 1: "▯ Columna", 2: "◻ Cuadrado", 3: "⁘ Dispersa", 4: "▲ Cuña"}
+
+
+func _open_radial(at: Vector2) -> void:
+	var options: Array = []
+	for f in _formation_options(controller.selection):
+		options.append(["form:%d" % f, FORMATION_NAMES[f]])
+	options.append(["stop", "■ Detener"])
+	options.append(["retreat", "↩ Retirada"])
+	options.append(["engage", "➜ Solo mover" if controller.engage else "⚔ Combatir"])
+	var types := sim.utype()
+	for id in controller.selection:
+		if _units[types[id]].get("activa", "") == "testudo":
+			options.append(["testudo", "🛡 Testudo"])
+			break
+	hud.radial.open(at, options)
+
+
+func _on_radial(action: String) -> void:
+	var sel: PackedInt32Array = controller.selection
+	if sel.is_empty():
+		return
+	if action.begins_with("form:"):
+		controller.formation = int(action.substr(5))
+		hud.set_formation(controller.formation)
+		var c := selection_center(sel)
+		sim.queue_command(Commands.move(0, sel, int(c.x * 1024.0), int(c.z * 1024.0), Commands.FACING_AUTO, controller.formation, controller.engage))
+	elif action == "stop":
+		sim.queue_command(Commands.stop(0, sel))
+	elif action == "retreat":
+		var home: Array = _map["inicio"][0]["cg"]
+		sim.queue_command(Commands.move(0, sel, int(home[0]) * 1024 + 512, int(home[1]) * 1024 + 512 - 4096, Commands.FACING_AUTO, 1, false))
+		hud.add_order_line(selection_center(sel), Vector3(home[0], 0.6, home[1] - 4))
+	elif action == "engage":
+		hud.engage_button.button_pressed = not controller.engage
+	elif action == "testudo":
+		sim.queue_command(Commands.ability(0, sel, Commands.AB_TESTUDO))
+
+
 func _cycle_formation() -> void:
 	var options := _formation_options(controller.selection)
 	var i := options.find(controller.formation)
@@ -279,8 +362,28 @@ func _process(delta: float) -> void:
 	effects.render(alpha, delta)
 	_update_rings()
 	hud.update_orders(cam.camera, delta)
+	if Engine.get_process_frames() % 3 == 0:
+		_update_minimap()
 	hud.info.text = "Atlas War v%s · FPS %d · %s %.2f ms · tick %d" % [
 		VERSION, Engine.get_frames_per_second(), "C++" if sim.native else "GDScript", _tick_us / 1000.0, sim.tick()]
+
+
+func _update_minimap() -> void:
+	var alive := sim.alive()
+	var owners := sim.owner()
+	var pos: PackedVector3Array = units_view.positions
+	var dots := PackedVector2Array()
+	var dot_owner := PackedInt32Array()
+	for id in pos.size():
+		if alive[id] == 1:
+			dots.append(Vector2(pos[id].x, pos[id].z))
+			dot_owner.append(owners[id])
+	var vp := get_viewport().get_visible_rect().size
+	var view := PackedVector2Array()
+	for corner in [Vector2.ZERO, Vector2(vp.x, 0), vp, Vector2(0, vp.y)]:
+		var g := cam.screen_to_ground(corner, terrain.surface_y)
+		view.append(Vector2(g.x, g.z))
+	hud.minimap.refresh(dots, dot_owner, view)
 
 
 func _update_rings() -> void:

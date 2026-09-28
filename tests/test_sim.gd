@@ -83,7 +83,7 @@ func test_replay_reproduce_el_mismo_hash() -> void:
 
 
 func test_comandos_serializacion() -> void:
-	var c := Commands.move(1, PackedInt32Array([3, 7, 900]), 12345, -6789, 2048, 4)
+	var c := Commands.move(1, PackedInt32Array([3, 7, 900]), 12345, -6789, 2048, 4, true)
 	c["tick"] = 42
 	c["seq"] = 9
 	var back: Dictionary = Commands.decode(Commands.encode([c]))[0]

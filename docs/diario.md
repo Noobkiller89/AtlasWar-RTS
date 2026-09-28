@@ -73,3 +73,14 @@ Una entrada por sesión o semana: qué se hizo, qué falta, qué se decidió.
 - **Habilidades:** Testudo (8 s, −60 % de flechas, ×0,5 de velocidad, recarga de 30 s) y Disparo de Parto (el Arquero a Caballo dispara al galope con ×0,7).
 - **Tests:** 31 en verde. Todos los números se comprueban exactos en la simulación.
 - **Pendiente de la semana 5:** interfaz (grupos de selección, 3 botones de habilidad, indicador de moral).
+
+## 2026-09-28 · Primera prueba del director en el móvil (v0.1.5) y respuesta (v0.1.6)
+- **Resultado en el Infinix Hot 40 Pro:** se ve bien en horizontal, **44 FPS**.
+- **Fricciones que señaló, y cómo quedan resueltas en la v0.1.6:**
+  1. *No sé cómo seleccionar varias.* Botones **▢ Área** (rectángulo con el dedo) y **👥 Ejército** (todas las tropas). La pulsación larga en vacío sigue funcionando.
+  2. *Solo hay orden de movimiento, no de ataque.* El ataque existía, pero al tocar un enemigo con tropas propias cerca se seleccionaba la propia. Ahora, con selección, gana el enemigo si está más cerca del dedo. La flecha de arrastre se vuelve roja sobre un enemigo. Nuevo **ataque en marcha** (por defecto; botón ⚔ Combatir / ➜ Solo mover): avanzan combatiendo lo que encuentran y siguen.
+  3. *Menú para elegir formación manteniendo pulsado el grupo.* **Menú radial**: mantener pulsado sobre la selección abre formaciones, Detener, Retirada, Combatir/Solo mover y Testudo.
+  4. *Falta minimapa.* **Minimapa** con terreno, unidades y el área de la cámara; tocarlo mueve la vista.
+  5. *Gráficos demasiado básicos.* Es el arte v0; toca una pasada de arte.
+- **Rendimiento:** en Android el 3D se dibuja al 80 % de resolución (la interfaz sigue nítida) para acercarse a 60 FPS.
+- **APK:** el CI publica en la rama `apk` una versión ligera (release, solo arm64, 26 MB) y la universal (depuración, 56 MB).

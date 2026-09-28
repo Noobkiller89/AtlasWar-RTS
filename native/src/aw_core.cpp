@@ -75,6 +75,7 @@ void World::grow() {
 		v->resize(capacity);
 	}
 	explicit_target.resize(capacity);
+	attack_move.resize(capacity);
 }
 
 int64_t World::spawn(int64_t p_owner, int64_t p_type, int64_t x, int64_t y, int64_t p_facing, int64_t p_hp) {
@@ -104,6 +105,7 @@ int64_t World::spawn(int64_t p_owner, int64_t p_type, int64_t x, int64_t y, int6
 	target[id] = -1;
 	cooldown[id] = 0;
 	explicit_target[id] = 0;
+	attack_move[id] = 0;
 	morale[id] = 100000;
 	formation[id] = 0;
 	charge_dist[id] = 0;
@@ -168,13 +170,14 @@ void Core::apply(const Command &c) {
 	if (ids.empty()) return;
 	switch (c.type) {
 		case CMD_MOVE:
-			apply_move(ids, c.x, c.y, c.facing, c.formation);
+			apply_move(ids, c.x, c.y, c.facing, c.formation, c.attack_move);
 			break;
 		case CMD_STOP:
 			for (int32_t id : ids) {
 				world.state[id] = IDLE;
 				world.target[id] = -1;
 				world.explicit_target[id] = 0;
+				world.attack_move[id] = 0;
 			}
 			break;
 		case CMD_ABILITY:
@@ -193,6 +196,7 @@ void Core::apply(const Command &c) {
 				world.state[id] = ATTACKING;
 				world.target[id] = (int32_t)c.target;
 				world.explicit_target[id] = 1;
+				world.attack_move[id] = 0;
 			}
 			break;
 		default:
@@ -200,7 +204,7 @@ void Core::apply(const Command &c) {
 	}
 }
 
-void Core::apply_move(const std::vector<int32_t> &ids, int64_t x, int64_t y, int64_t facing, int64_t formation) {
+void Core::apply_move(const std::vector<int32_t> &ids, int64_t x, int64_t y, int64_t facing, int64_t formation, int64_t attack_move) {
 	int64_t tx, ty;
 	grid.nearest_walkable(std::clamp<int64_t>(x >> SHIFT, 0, grid.w - 1), std::clamp<int64_t>(y >> SHIFT, 0, grid.h - 1), tx, ty);
 	if (tx < 0) return;
@@ -230,6 +234,7 @@ void Core::apply_move(const std::vector<int32_t> &ids, int64_t x, int64_t y, int
 		world.slot_y[id] = (int32_t)sly[i];
 		world.final_facing[id] = (int32_t)facing;
 		world.formation[id] = (int32_t)formation;
+		world.attack_move[id] = attack_move ? 1 : 0;
 		world.target[id] = -1;
 		world.explicit_target[id] = 0;
 		int64_t wx, wy;
@@ -242,7 +247,7 @@ void Core::apply_move(const std::vector<int32_t> &ids, int64_t x, int64_t y, int
 void Core::collect_orders() {
 	std::unordered_set<int64_t> used;
 	for (int64_t id = 0; id < world.capacity; id++) {
-		if (world.alive[id] == 1 && world.state[id] == MOVING) used.insert(world.order[id]);
+		if (world.alive[id] == 1 && (world.state[id] == MOVING || (world.state[id] == ATTACKING && world.attack_move[id]))) used.insert(world.order[id]);
 	}
 	for (auto it = orders.begin(); it != orders.end();) {
 		if (!used.count(it->first)) it = orders.erase(it);
@@ -663,6 +668,19 @@ void Core::chase(int64_t id, int64_t tx, int64_t ty, int64_t smult) {
 	track_charge(id, x - x0, y - y0, length(x - x0, y - y0));
 }
 
+// Suelta el objetivo: si iba en ataque en marcha, retoma la marcha; si no, queda quieta.
+void Core::drop_target(int64_t id) {
+	world.target[id] = -1;
+	world.explicit_target[id] = 0;
+	if (world.state[id] != ATTACKING) return;
+	if (world.attack_move[id] && orders.count(world.order[id])) {
+		world.state[id] = MOVING;
+		repath(id, world.px[id], world.py[id]);
+	} else {
+		world.state[id] = IDLE;
+	}
+}
+
 int64_t Core::speed_mult(int64_t id) const {
 	if (!combat_enabled) return 1000;
 	int64_t m = rules.formation[world.formation[id]].speed;
@@ -926,11 +944,19 @@ void Core::combat_update() {
 		int64_t tgt = world.target[id];
 		if (tgt >= 0 && !world.is_alive(tgt)) {
 			tgt = -1;
-			world.target[id] = -1;
-			world.explicit_target[id] = 0;
-			if (world.state[id] == ATTACKING) world.state[id] = IDLE;
+			drop_target(id);
 		}
 		if (world.state[id] == MOVING) {
+			// Ataque en marcha: combate lo que encuentre y luego retoma la marcha.
+			if (world.attack_move[id] && (tick + id) % 5 == 0) {
+				int64_t m = acquire(id);
+				if (m >= 0) {
+					world.target[id] = (int32_t)m;
+					world.explicit_target[id] = 0;
+					world.state[id] = ATTACKING;
+					continue;
+				}
+			}
 			// En marcha no se distrae... salvo quien sabe disparar cabalgando (Disparo de Parto).
 			if (types.move_fire[t] > 0 && world.cooldown[id] == 0 && (tick + id) % 2 == 0) {
 				int64_t m = acquire(id);
@@ -962,8 +988,7 @@ void Core::combat_update() {
 		int64_t reach = effective_range(id, tgt) + types.radius[world.utype[tgt]];
 		if (dist > reach) {
 			if (!world.explicit_target[id] && dist > types.vision[t] + rules.leash_extra) {
-				world.target[id] = -1;
-				world.state[id] = IDLE;
+				drop_target(id);
 				continue;
 			}
 			chase(id, world.px[tgt], world.py[tgt], speed_mult(id));

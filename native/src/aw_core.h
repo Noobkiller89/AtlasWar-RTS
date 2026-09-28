@@ -194,6 +194,7 @@ struct World {
 	std::vector<int32_t> owner, utype, px, py, facing, state, hp, order, slot_x, slot_y, wp_x, wp_y, final_facing;
 	std::vector<int32_t> target, cooldown;
 	std::vector<uint8_t> explicit_target;
+	std::vector<uint8_t> attack_move; // en marcha, combate lo que encuentra y luego sigue
 	std::vector<int32_t> morale, formation, charge_dist, heading, charge_cd, last_hit, ability_until, ability_cd;
 	std::vector<int32_t> free_ids;
 
@@ -210,7 +211,7 @@ constexpr int64_t FACING_AUTO = -1;
 enum Formation : int64_t { F_LINEA = 0, F_COLUMNA = 1, F_CUADRADO = 2, F_DISPERSA = 3, F_CUNA = 4 };
 
 struct Command {
-	int64_t type = 0, player = 0, x = 0, y = 0, facing = 0, formation = 0, target = -1, tick = 0, seq = 0;
+	int64_t type = 0, player = 0, x = 0, y = 0, facing = 0, formation = 0, target = -1, attack_move = 0, tick = 0, seq = 0;
 	std::vector<int32_t> ids;
 };
 
@@ -246,7 +247,8 @@ public:
 
 private:
 	void apply(const Command &c);
-	void apply_move(const std::vector<int32_t> &ids, int64_t x, int64_t y, int64_t facing, int64_t formation);
+	void apply_move(const std::vector<int32_t> &ids, int64_t x, int64_t y, int64_t facing, int64_t formation, int64_t attack_move);
+	void drop_target(int64_t id);
 	void collect_orders();
 	void formation_slots(const std::vector<int32_t> &ids, int64_t tx, int64_t ty, int64_t facing, int64_t formation, std::vector<int64_t> &sx, std::vector<int64_t> &sy) const;
 	bool line_of_sight(int64_t ax, int64_t ay, int64_t bx, int64_t by) const;

@@ -10,8 +10,8 @@ const AB_TESTUDO := 1
 const FACING_AUTO := -1
 
 
-static func move(player: int, ids: PackedInt32Array, x: int, y: int, facing: int = FACING_AUTO, formation: int = 0) -> Dictionary:
-	return {"type": MOVE, "player": player, "ids": ids, "x": x, "y": y, "facing": facing, "formation": formation, "target": -1, "tick": 0, "seq": 0}
+static func move(player: int, ids: PackedInt32Array, x: int, y: int, facing: int = FACING_AUTO, formation: int = 0, attack_move := false) -> Dictionary:
+	return {"type": MOVE, "player": player, "ids": ids, "x": x, "y": y, "facing": facing, "formation": formation, "target": -1, "attack_move": 1 if attack_move else 0, "tick": 0, "seq": 0}
 
 
 static func stop(player: int, ids: PackedInt32Array) -> Dictionary:
@@ -39,6 +39,7 @@ static func encode(cmds: Array) -> PackedByteArray:
 		b.put_32(c["facing"])
 		b.put_u8(c.get("formation", 0))
 		b.put_32(c.get("target", -1))
+		b.put_u8(c.get("attack_move", 0))
 		var ids: PackedInt32Array = c["ids"]
 		b.put_u16(ids.size())
 		for id in ids:
@@ -62,6 +63,7 @@ static func decode(bytes: PackedByteArray) -> Array:
 		c["facing"] = b.get_32()
 		c["formation"] = b.get_u8()
 		c["target"] = b.get_32()
+		c["attack_move"] = b.get_u8()
 		var ids := PackedInt32Array()
 		for j in b.get_u16():
 			ids.append(b.get_u32())

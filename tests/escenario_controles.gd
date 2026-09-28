@@ -116,6 +116,65 @@ func _run() -> void:
 	await _frames(2)
 	_check(c.formation != f0, "el botón cambia la formación (%d → %d)" % [f0, c.formation])
 
+	# 5b. Botón Ejército: selecciona todas las tropas (sin recolectores).
+	session.hud.army_button.pressed.emit()
+	await _frames(2)
+	_check(c.selection.size() >= 30, "botón Ejército selecciona todo el ejército (%d)" % c.selection.size())
+
+	# 5c. Botón Área + rectángulo alrededor del lancero.
+	id = _first_own_visible()
+	p = _screen_of(id)
+	session.hud.area_button.button_pressed = true
+	await _frames(1)
+	_touch(p - Vector2(60, 60), true)
+	await _drag(p - Vector2(60, 60), p + Vector2(60, 60))
+	_touch(p + Vector2(60, 60), false)
+	await _frames(2)
+	_check(c.selection.size() >= 1 and c.selection.has(id), "rectángulo de Área selecciona las unidades de dentro (%d)" % c.selection.size())
+	_check(not session.hud.area_button.button_pressed, "el modo Área se desactiva tras usarlo")
+
+	# 5d. Mantener pulsado sobre la selección abre el menú radial; elegir Cuadrado.
+	p = _screen_of(id)
+	_touch(p, true)
+	await _frames(1)
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 600:
+		await process_frame
+	_touch(p, false)
+	await _frames(2)
+	_check(session.hud.radial.visible, "mantener pulsado abre el menú radial")
+	if _out != "":
+		root.get_viewport().get_texture().get_image().save_png(_out.replace(".png", "_radial.png"))
+	var chose := false
+	for b in session.hud.radial.get_children():
+		if b is Button and "Cuadrado" in b.text:
+			b.pressed.emit()
+			chose = true
+			break
+	await _frames(2)
+	_check(chose and c.formation == 2, "elegir Cuadrado en el menú cambia la formación")
+
+	# 5e. Tocar un enemigo con selección = atacarlo, aunque haya propias cerca.
+	var enemy := -1
+	var owners2: PackedInt32Array = session.sim.owner()
+	for e_id in session.units_view.positions.size():
+		if owners2[e_id] == 1:
+			enemy = e_id
+			break
+	if enemy >= 0:
+		session.cam.look_at_cell(session.units_view.positions[enemy].x, session.units_view.positions[enemy].z)
+		await _frames(3)
+		var ep := _screen_of(enemy)
+		_touch(ep, true)
+		_touch(ep, false)
+		await _frames(12)
+		var targets: PackedInt32Array = session.sim._n.get_target()
+		var attacking := 0
+		for u in c.selection:
+			if targets[u] == enemy:
+				attacking += 1
+		_check(attacking > 0, "tocar un enemigo ordena atacarlo (%d unidades)" % attacking)
+
 	# 6. Pausa táctica: la simulación se detiene y admite órdenes.
 	session.hud.pause_button.button_pressed = true
 	await _frames(3)
