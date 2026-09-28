@@ -17,6 +17,8 @@ var _prev_f := PackedInt32Array()
 var _cur_x := PackedInt32Array()
 var _cur_y := PackedInt32Array()
 var _cur_f := PackedInt32Array()
+## Posición en mundo (interpolada) de cada unidad en el último fotograma. Para selección y anillos.
+var positions := PackedVector3Array()
 
 
 func setup(terrain: Node3D, recipes: Dictionary, units: Array, faction_colors: Array[Color]) -> void:
@@ -46,6 +48,7 @@ func render(sim: SimAdapter, alpha: float) -> void:
 	var owner := sim.owner()
 	var utype := sim.utype()
 	var per_batch := {}
+	positions.resize(_cur_x.size())
 	for id in _cur_x.size():
 		if alive[id] == 0:
 			continue
@@ -55,8 +58,9 @@ func render(sim: SimAdapter, alpha: float) -> void:
 		var x := lerpf(_prev_x[id], _cur_x[id], alpha) / ONE
 		var z := lerpf(_prev_y[id], _cur_y[id], alpha) / ONE
 		var a := lerp_angle(_prev_f[id] * TAU / 4096.0, _cur_f[id] * TAU / 4096.0, alpha)
-		var y: float = _terrain.surface_y(int(x), int(z))
-		per_batch[key].append(Transform3D(Basis(Vector3.UP, -(a + PI / 2.0)), Vector3(x, maxf(y, 0.0), z)))
+		var y: float = maxf(_terrain.surface_y(int(x), int(z)), 0.0)
+		positions[id] = Vector3(x, y, z)
+		per_batch[key].append(Transform3D(Basis(Vector3.UP, -(a + PI / 2.0)), Vector3(x, y, z)))
 	for key in per_batch:
 		var mmi := _batch(key)
 		var list: Array = per_batch[key]

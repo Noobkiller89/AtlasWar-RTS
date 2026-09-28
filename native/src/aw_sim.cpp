@@ -137,6 +137,7 @@ Dictionary AWSim::queue_command(const Dictionary &cmd, int64_t at_tick) {
 	c.x = cmd["x"];
 	c.y = cmd["y"];
 	c.facing = cmd["facing"];
+	c.formation = cmd.get("formation", 0);
 	PackedInt32Array ids = cmd["ids"];
 	for (int64_t i = 0; i < ids.size(); i++) {
 		c.ids.push_back(ids[i]);
@@ -158,6 +159,7 @@ void AWSim::step() {
 		d["x"] = c.x;
 		d["y"] = c.y;
 		d["facing"] = c.facing;
+		d["formation"] = c.formation;
 		d["tick"] = c.tick;
 		d["seq"] = c.seq;
 		PackedInt32Array ids;

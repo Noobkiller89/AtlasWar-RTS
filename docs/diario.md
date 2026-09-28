@@ -32,3 +32,18 @@ Una entrada por sesión o semana: qué se hizo, qué falta, qué se decidió.
 - `game/sim_adapter.gd` usa la simulación C++ si está cargada y, si no, la de GDScript.
 - **Cambio de diseño menor:** el puente y la isla pasan a nivel 1 (a la altura de las orillas) en lugar de 0. Aplicado en C++, GDScript y documentación; la paridad sigue intacta.
 - **Capturas:** `docs/capturas/0.1.2_*.png`.
+
+## 2026-09-28 · Semana 3 (en curso): órdenes y controles táctiles
+- **Simulación:** las órdenes de movimiento llevan formación (línea, columna, cuadrado, dispersa y cuña) en GDScript y C++, con paridad comprobada con formaciones aleatorias. El formato de comando y de replay sube a la versión 2.
+- **Controles** (`game/input/touch_controller.gd`), según docs/07:
+  - Toque = seleccionar; doble toque = todas las de su tipo en pantalla.
+  - Tocar el terreno o un enemigo = mover.
+  - Arrastrar desde la selección = mover con orientación; arrastrar en vacío = cámara.
+  - Mantener en vacío sin selección = selección de área; pinza = zoom.
+- **HUD** (`ui/hud.gd`):
+  - Pausa táctica: marco dorado; las órdenes se ven como líneas fantasma y se ejecutan al reanudar.
+  - Panel de selección y anillos verdes bajo las unidades seleccionadas.
+  - Botón de formación que cicla según la selección.
+- **Escenario automático** `tests/escenario_controles.gd`: simula toques reales y comprueba selección, órdenes, cámara, formación y pausa. Se ejecuta en CI con Xvfb.
+- **Compilación:** perfil de godot-cpp (`native/build_profile.json`). Compilación limpia de 3 min 50 s → 12 s.
+- **Pendiente de la semana 3:** ruta de 3 puntos (pulsación larga en destino) y menú radial (pulsación larga en unidad), que necesitan colas de órdenes en la simulación. Van a la semana 5 junto a las habilidades.

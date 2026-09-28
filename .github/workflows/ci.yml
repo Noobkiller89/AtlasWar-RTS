@@ -54,7 +54,14 @@ jobs:
         run: ~/godot/godot --headless --path . --import
 
       - name: Tests
-        run: ~/godot/godot --headless --path . -s tests/run_tests.gd
+        run: |
+          mkdir -p build
+          ~/godot/godot --headless --path . -s tests/run_tests.gd
+
+      - name: Escenario de controles táctiles (render por software)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
+          xvfb-run -a -s "-screen 0 1600x720x24" ~/godot/godot --path . --rendering-driver opengl3 --resolution 1600x720 -s tests/escenario_controles.gd -- build/controles.png
 
       - name: Documentación generada al día
         run: |

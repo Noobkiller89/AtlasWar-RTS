@@ -51,7 +51,7 @@ func test_paridad_hash_por_tick() -> void:
 					var x: int = r.range_i(64 * Fixed.ONE)
 					var y: int = r.range_i(64 * Fixed.ONE)
 					var f: int = Commands.FACING_AUTO if r.range_i(2) == 0 else r.range_i(4096)
-					var cmd := Commands.move(player, ids, x, y, f)
+					var cmd := Commands.move(player, ids, x, y, f, r.range_i(5))
 					nat.queue_command(cmd.duplicate(true))
 					ref.queue_command(cmd)
 		ref.step()

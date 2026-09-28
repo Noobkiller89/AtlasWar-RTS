@@ -8,6 +8,9 @@ import os
 if os.environ.get("SCONS_CACHE"):
     CacheDir(os.environ["SCONS_CACHE"])
 
+# Solo las clases de Godot que usa la extensión (ver native/build_profile.json).
+ARGUMENTS.setdefault("build_profile", "native/build_profile.json")
+
 env = SConscript("extern/godot-cpp/SConstruct")
 env.Append(CPPPATH=["native/src/"])
 sources = Glob("native/src/*.cpp")

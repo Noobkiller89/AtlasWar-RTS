@@ -1,0 +1,8 @@
+{
+  "_doc": "Clases de Godot que usa la extensión. godot-cpp solo compila estas (y sus padres): la compilación pasa de ~1000 clases a unas pocas.",
+  "enabled_classes": [
+    "RefCounted",
+    "Object",
+    "OS"
+  ]
+}

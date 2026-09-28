@@ -1,23 +1,29 @@
 extends Node3D
-## Sesión de juego (semana 2): carga datos, crea la simulación (C++ si está disponible),
-## dibuja el Paso del Vado y dos ejércitos que maniobran solos mientras llegan los controles (semana 3).
+## Sesión de juego: carga datos, crea la simulación (C++ si está disponible), dibuja el
+## Paso del Vado y conecta los controles táctiles. Juegas con el Imperio (J1, dorado);
+## la Estepa (J2, rojo) maniobra sola hasta que llegue la IA (semana 10).
 
 const SimAdapter = preload("res://game/sim_adapter.gd")
 const RecipeBuilder = preload("res://game/art/recipe_builder.gd")
 const TerrainView = preload("res://game/view/terrain_view.gd")
 const UnitView = preload("res://game/view/unit_view.gd")
 const CameraRig = preload("res://game/camera_rig.gd")
+const TouchController = preload("res://game/input/touch_controller.gd")
+const Hud = preload("res://ui/hud.gd")
+const Formation = preload("res://sim/formation.gd")
 const Commands = preload("res://sim/commands.gd")
 
-const VERSION := "0.1.2"
+const VERSION := "0.1.3"
 const TICK_S := 0.1
 const MAP := "res://data/mapas/paso_del_vado.json"
 
 var sim: SimAdapter
-var terrain: Node3D
-var units_view: Node3D
-var cam: Node3D
-var hud: Label
+var terrain: TerrainView
+var units_view: UnitView
+var cam: CameraRig
+var hud: CanvasLayer
+var controller: Node
+var rings: MultiMeshInstance3D
 var _acc := 0.0
 var _tick_us := 0
 var _units: Array
@@ -61,6 +67,7 @@ func _ready() -> void:
 			cam.camera.size = float(arg.substr(5))
 	_add_light()
 	_add_hud()
+	_add_controls()
 
 
 func _setup_world() -> void:
@@ -100,18 +107,136 @@ func _add_light() -> void:
 
 
 func _add_hud() -> void:
-	var layer := CanvasLayer.new()
-	add_child(layer)
-	var panel := PanelContainer.new()
-	panel.position = Vector2(16, 12)
-	layer.add_child(panel)
-	hud = Label.new()
-	hud.add_theme_font_size_override("font_size", 18)
-	panel.add_child(hud)
+	hud = Hud.new()
+	add_child(hud)
+	hud.formation_cycled.connect(_cycle_formation)
+
+
+func _add_controls() -> void:
+	controller = TouchController.new()
+	controller.session = self
+	controller.overlay = hud.overlay
+	add_child(controller)
+	controller.selection_changed.connect(_on_selection)
+	controller.order_issued.connect(func(a, b): hud.add_order_line(a, b))
+	# Anillos de selección: un disco plano por unidad seleccionada.
+	var disc := CylinderMesh.new()
+	disc.top_radius = 0.42
+	disc.bottom_radius = 0.42
+	disc.height = 0.03
+	disc.radial_segments = 12
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(0.55, 1.0, 0.55, 0.55)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	disc.material = mat
+	rings = MultiMeshInstance3D.new()
+	rings.multimesh = MultiMesh.new()
+	rings.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	rings.multimesh.mesh = disc
+	add_child(rings)
+
+
+# ---------- Consultas para el controlador ----------
+
+## Unidad más cercana a una posición de pantalla (dentro de max_px). owner_filter -1 = cualquiera.
+func pick_unit(screen: Vector2, max_px: float, owner_filter: int) -> int:
+	var alive := sim.alive()
+	var owners := sim.owner()
+	var best := -1
+	var best_d := max_px
+	var pos: PackedVector3Array = units_view.positions
+	for id in pos.size():
+		if alive[id] == 0 or (owner_filter >= 0 and owners[id] != owner_filter):
+			continue
+		var d := cam.camera.unproject_position(pos[id] + Vector3(0, 0.4, 0)).distance_to(screen)
+		if d < best_d:
+			best_d = d
+			best = id
+	return best
+
+
+func units_on_screen(player: int, type_index: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var alive := sim.alive()
+	var owners := sim.owner()
+	var types := sim.utype()
+	var rect := get_viewport().get_visible_rect()
+	var pos: PackedVector3Array = units_view.positions
+	for id in pos.size():
+		if alive[id] == 1 and owners[id] == player and types[id] == type_index and rect.has_point(cam.camera.unproject_position(pos[id])):
+			out.append(id)
+	return out
+
+
+func units_in_radius(player: int, center: Vector3, r: float) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var alive := sim.alive()
+	var owners := sim.owner()
+	var pos: PackedVector3Array = units_view.positions
+	for id in pos.size():
+		if alive[id] == 1 and owners[id] == player and Vector2(pos[id].x - center.x, pos[id].z - center.z).length() <= r:
+			out.append(id)
+	return out
+
+
+func unit_position(id: int) -> Vector3:
+	return units_view.positions[id]
+
+
+func selection_center(ids: PackedInt32Array) -> Vector3:
+	var c := Vector3.ZERO
+	for id in ids:
+		c += units_view.positions[id]
+	return c / maxf(ids.size(), 1)
+
+
+# ---------- Selección y formación ----------
+
+func _on_selection(ids: PackedInt32Array) -> void:
+	# Ciclo de formaciones según la selección (docs/07): la cuña solo con montadas, el cuadrado solo con infantería.
+	var options := _formation_options(ids)
+	if not options.has(controller.formation):
+		controller.formation = options[0]
+		hud.set_formation(controller.formation)
+	var counts := {}
+	var types := sim.utype()
+	for id in ids:
+		var name: String = _units[types[id]]["nombre"]
+		counts[name] = counts.get(name, 0) + 1
+	var parts: Array = []
+	for k in counts:
+		parts.append("%s ×%d" % [k, counts[k]])
+	hud.selection_label.text = "Seleccionadas %d: %s" % [ids.size(), ", ".join(parts)] if ids.size() > 0 else "Sin selección"
+
+
+func _formation_options(ids: PackedInt32Array) -> Array:
+	var mounted := 0
+	var types := sim.utype()
+	for id in ids:
+		if _units[types[id]]["clase"] == "montada":
+			mounted += 1
+	if ids.size() > 0 and mounted == ids.size():
+		return [Formation.LINEA, Formation.CUNA, Formation.COLUMNA, Formation.DISPERSA]
+	if mounted == 0:
+		return [Formation.LINEA, Formation.CUADRADO, Formation.COLUMNA, Formation.DISPERSA]
+	return [Formation.LINEA, Formation.COLUMNA, Formation.DISPERSA]
+
+
+func _cycle_formation() -> void:
+	var options := _formation_options(controller.selection)
+	var i := options.find(controller.formation)
+	controller.formation = options[(i + 1) % options.size()]
+	hud.set_formation(controller.formation)
+	# Aplicar al instante: reordenar la selección en su sitio con la nueva formación.
+	if controller.selection.size() > 0:
+		var c := selection_center(controller.selection)
+		sim.queue_command(Commands.move(0, controller.selection, int(c.x * 1024.0), int(c.z * 1024.0), Commands.FACING_AUTO, controller.formation))
 
 
 func _process(delta: float) -> void:
-	_acc += delta
+	if not hud.is_paused():
+		_acc += delta
 	var steps := 0
 	while _acc >= TICK_S and steps < 5:
 		_acc -= TICK_S
@@ -122,23 +247,36 @@ func _process(delta: float) -> void:
 		_tick_us = Time.get_ticks_usec() - t0
 		units_view.on_tick(sim)
 	units_view.render(sim, clampf(_acc / TICK_S, 0.0, 1.0))
-	hud.text = "Atlas War v%s · Paso del Vado\nFPS %d · simulación %s %.2f ms/tick · tick %d · %d unidades\nUn dedo: mover cámara · Dos dedos: zoom" % [
-		VERSION, Engine.get_frames_per_second(), "C++" if sim.native else "GDScript", _tick_us / 1000.0, sim.tick(), sim.capacity()]
+	_update_rings()
+	hud.update_orders(cam.camera, delta)
+	hud.info.text = "Atlas War v%s · FPS %d · %s %.2f ms · tick %d" % [
+		VERSION, Engine.get_frames_per_second(), "C++" if sim.native else "GDScript", _tick_us / 1000.0, sim.tick()]
 
 
-## Maniobras automáticas de demostración cada 20 s (hasta que lleguen los controles).
+func _update_rings() -> void:
+	var alive := sim.alive()
+	var sel := PackedInt32Array()
+	for id in controller.selection:
+		if id < alive.size() and alive[id] == 1:
+			sel.append(id)
+	rings.multimesh.instance_count = sel.size()
+	for k in sel.size():
+		rings.multimesh.set_instance_transform(k, Transform3D(Basis(), units_view.positions[sel[k]] + Vector3(0, 0.03, 0)))
+
+
+## Maniobras automáticas de la Estepa cada 20 s (hasta que llegue la IA).
 func _demo_orders() -> void:
 	if sim.tick() % 200 != 10:
 		return
 	var targets := [[[48, 84], [80, 44]], [[60, 70], [68, 58]], [[34, 44], [94, 84]], [[30, 98], [98, 30]]]
 	var t: Array = targets[_demo_step % targets.size()]
 	_demo_step += 1
-	var owners := sim.owner()
-	var alive := sim.alive()
-	var utypes := sim.utype()
-	for p in 2:
-		var ids := PackedInt32Array()
-		for id in sim.capacity():
-			if alive[id] == 1 and owners[id] == p and _units[utypes[id]]["rol"] != "recolector":
-				ids.append(id)
-		sim.queue_command(Commands.move(p, ids, t[p][0] * 1024 + 512, t[p][1] * 1024 + 512))
+	var owners: PackedInt32Array = sim.owner()
+	var alive: PackedByteArray = sim.alive()
+	var utypes: PackedInt32Array = sim.utype()
+	# Solo la Estepa (J2) maniobra sola; el Imperio (J1) lo controlas tú.
+	var ids := PackedInt32Array()
+	for id in sim.capacity():
+		if alive[id] == 1 and owners[id] == 1 and _units[utypes[id]]["rol"] != "recolector":
+			ids.append(id)
+	sim.queue_command(Commands.move(1, ids, t[1][0] * 1024 + 512, t[1][1] * 1024 + 512))

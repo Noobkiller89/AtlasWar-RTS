@@ -82,13 +82,13 @@ func _apply(c: Dictionary) -> void:
 		return
 	match c["type"]:
 		Commands.MOVE:
-			_apply_move(ids, c["x"], c["y"], c["facing"])
+			_apply_move(ids, c["x"], c["y"], c["facing"], c.get("formation", 0))
 		Commands.STOP:
 			for id in ids:
 				world.state[id] = World.IDLE
 
 
-func _apply_move(ids: PackedInt32Array, x: int, y: int, facing: int) -> void:
+func _apply_move(ids: PackedInt32Array, x: int, y: int, facing: int, formation: int = 0) -> void:
 	var target: Vector2i = grid.nearest_walkable(clampi(x >> Fixed.SHIFT, 0, grid.w - 1), clampi(y >> Fixed.SHIFT, 0, grid.h - 1))
 	if target.x < 0:
 		return
@@ -106,7 +106,7 @@ func _apply_move(ids: PackedInt32Array, x: int, y: int, facing: int) -> void:
 	var oid := _next_order
 	_next_order += 1
 	orders[oid] = field
-	var slots := Formation.line_slots(self, ids, x, y, facing)
+	var slots := Formation.slots(self, ids, x, y, facing, formation)
 	for i in ids.size():
 		var id := ids[i]
 		world.state[id] = World.MOVING

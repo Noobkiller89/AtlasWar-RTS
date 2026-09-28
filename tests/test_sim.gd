@@ -20,7 +20,7 @@ func _random_orders(sim: RefCounted, orders_rng: RefCounted) -> void:
 			var x: int = orders_rng.range_i(64 * Fixed.ONE)
 			var y: int = orders_rng.range_i(64 * Fixed.ONE)
 			var f: int = Commands.FACING_AUTO if orders_rng.range_i(2) == 0 else orders_rng.range_i(4096)
-			sim.queue_command(Commands.move(player, ids, x, y, f))
+			sim.queue_command(Commands.move(player, ids, x, y, f, orders_rng.range_i(5)))
 
 
 func test_mapa_se_construye() -> void:
@@ -83,7 +83,7 @@ func test_replay_reproduce_el_mismo_hash() -> void:
 
 
 func test_comandos_serializacion() -> void:
-	var c := Commands.move(1, PackedInt32Array([3, 7, 900]), 12345, -6789, 2048)
+	var c := Commands.move(1, PackedInt32Array([3, 7, 900]), 12345, -6789, 2048, 4)
 	c["tick"] = 42
 	c["seq"] = 9
 	var back: Dictionary = Commands.decode(Commands.encode([c]))[0]
@@ -118,3 +118,16 @@ func test_paso_del_vado_conectado_por_puente_y_vados() -> void:
 	# Simetría rotacional: mismo coste desde J1 a J2 que al revés.
 	var back := Pathing.flow_field(g, 24, 104)
 	check_eq(back[g.idx(104, 24)], field[g.idx(24, 104)], "simetría de distancias")
+
+
+func test_formaciones_reparto_de_filas() -> void:
+	const Formation = preload("res://sim/formation.gd")
+	check_eq(Formation.row_counts(12, Formation.CUNA), PackedInt32Array([1, 3, 5, 3]), "cuña 12")
+	check_eq(Formation.row_counts(10, Formation.CUADRADO), PackedInt32Array([4, 4, 2]), "cuadrado 10")
+	check_eq(Formation.row_counts(7, Formation.COLUMNA), PackedInt32Array([3, 3, 1]), "columna 7")
+	check_eq(Formation.row_counts(20, Formation.LINEA), PackedInt32Array([10, 10]), "línea 20")
+	for f in 5:
+		var total := 0
+		for c in Formation.row_counts(37, f):
+			total += c
+		check_eq(total, 37, "suma formación %d" % f)

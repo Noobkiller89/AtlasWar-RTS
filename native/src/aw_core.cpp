@@ -150,7 +150,7 @@ void Core::apply(const Command &c) {
 	if (ids.empty()) return;
 	switch (c.type) {
 		case CMD_MOVE:
-			apply_move(ids, c.x, c.y, c.facing);
+			apply_move(ids, c.x, c.y, c.facing, c.formation);
 			break;
 		case CMD_STOP:
 			for (int32_t id : ids) world.state[id] = IDLE;
@@ -160,7 +160,7 @@ void Core::apply(const Command &c) {
 	}
 }
 
-void Core::apply_move(const std::vector<int32_t> &ids, int64_t x, int64_t y, int64_t facing) {
+void Core::apply_move(const std::vector<int32_t> &ids, int64_t x, int64_t y, int64_t facing, int64_t formation) {
 	int64_t tx, ty;
 	grid.nearest_walkable(std::clamp<int64_t>(x >> SHIFT, 0, grid.w - 1), std::clamp<int64_t>(y >> SHIFT, 0, grid.h - 1), tx, ty);
 	if (tx < 0) return;
@@ -181,7 +181,7 @@ void Core::apply_move(const std::vector<int32_t> &ids, int64_t x, int64_t y, int
 	orders[oid] = flow_field(tx, ty);
 	const std::vector<int32_t> &field = orders[oid];
 	std::vector<int64_t> slx, sly;
-	line_slots(ids, x, y, facing, slx, sly);
+	formation_slots(ids, x, y, facing, formation, slx, sly);
 	for (int64_t i = 0; i < n; i++) {
 		int32_t id = ids[i];
 		world.state[id] = MOVING;
@@ -313,12 +313,41 @@ void Core::next_waypoint(const std::vector<int32_t> &field, int64_t x, int64_t y
 }
 
 // ---------- Formación ----------
-void Core::line_slots(const std::vector<int32_t> &ids, int64_t tx, int64_t ty, int64_t facing, std::vector<int64_t> &out_x, std::vector<int64_t> &out_y) const {
+// Unidades por fila, de delante hacia atrás. Igual que Formation.row_counts en GDScript.
+static std::vector<int64_t> row_counts(int64_t n, int64_t formation) {
+	std::vector<int64_t> counts;
+	int64_t cols = n;
+	if (formation == F_COLUMNA) {
+		cols = std::min<int64_t>(n, 3);
+	} else if (formation == F_CUADRADO) {
+		cols = std::max<int64_t>(1, isqrt(n));
+		if (cols * cols < n) cols += 1;
+	} else if (formation == F_CUNA) {
+		int64_t rem = n;
+		for (int64_t r = 0; rem > 0; r++) {
+			int64_t c = std::min<int64_t>(2 * r + 1, rem);
+			counts.push_back(c);
+			rem -= c;
+		}
+		return counts;
+	} else {
+		int64_t rows = std::max<int64_t>(1, isqrt((n + 2) / 3));
+		cols = (n + rows - 1) / rows;
+	}
+	for (int64_t left = n; left > 0;) {
+		int64_t c = std::min(cols, left);
+		counts.push_back(c);
+		left -= c;
+	}
+	return counts;
+}
+
+void Core::formation_slots(const std::vector<int32_t> &ids, int64_t tx, int64_t ty, int64_t facing, int64_t formation, std::vector<int64_t> &out_x, std::vector<int64_t> &out_y) const {
 	int64_t n = (int64_t)ids.size();
 	int64_t spacing = 0;
 	for (int32_t id : ids) spacing = std::max(spacing, types.radius[world.utype[id]] * 2 + 256);
-	int64_t rows = std::max<int64_t>(1, isqrt((n + 2) / 3));
-	int64_t cols = (n + rows - 1) / rows;
+	if (formation == F_DISPERSA) spacing *= 2;
+	std::vector<int64_t> counts = row_counts(n, formation);
 	int64_t fx = cos_a(facing);
 	int64_t fy = sin_a(facing);
 	int64_t rx = -fy;
@@ -336,11 +365,11 @@ void Core::line_slots(const std::vector<int32_t> &ids, int64_t tx, int64_t ty, i
 		return a.fwd < b.fwd || (a.fwd == b.fwd && a.id < b.id);
 	});
 	std::unordered_map<int64_t, std::pair<int64_t, int64_t>> assigned;
-	for (int64_t row = 0; row < rows; row++) {
-		int64_t start = row * cols;
-		int64_t count = std::min(cols, n - start);
-		if (count <= 0) break;
+	int64_t start = 0;
+	for (int64_t row = 0; row < (int64_t)counts.size(); row++) {
+		int64_t count = counts[row];
 		std::vector<Entry> chunk(order.begin() + start, order.begin() + start + count);
+		start += count;
 		std::sort(chunk.begin(), chunk.end(), [](const Entry &a, const Entry &b) {
 			return a.lat < b.lat || (a.lat == b.lat && a.id < b.id);
 		});

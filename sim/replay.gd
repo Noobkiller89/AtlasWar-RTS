@@ -4,7 +4,7 @@ extends RefCounted
 const Commands = preload("res://sim/commands.gd")
 const Sim = preload("res://sim/sim.gd")
 
-const FORMAT_VERSION := 1
+const FORMAT_VERSION := 2
 
 
 ## `setup` es un Array de [jugador, tipo, cx, cy, orientación] para las unidades iniciales.

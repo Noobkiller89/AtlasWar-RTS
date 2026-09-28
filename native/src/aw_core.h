@@ -138,8 +138,10 @@ struct World {
 enum CommandType : int64_t { CMD_MOVE = 1, CMD_STOP = 2 };
 constexpr int64_t FACING_AUTO = -1;
 
+enum Formation : int64_t { F_LINEA = 0, F_COLUMNA = 1, F_CUADRADO = 2, F_DISPERSA = 3, F_CUNA = 4 };
+
 struct Command {
-	int64_t type = 0, player = 0, x = 0, y = 0, facing = 0, tick = 0, seq = 0;
+	int64_t type = 0, player = 0, x = 0, y = 0, facing = 0, formation = 0, tick = 0, seq = 0;
 	std::vector<int32_t> ids;
 };
 
@@ -169,9 +171,9 @@ public:
 
 private:
 	void apply(const Command &c);
-	void apply_move(const std::vector<int32_t> &ids, int64_t x, int64_t y, int64_t facing);
+	void apply_move(const std::vector<int32_t> &ids, int64_t x, int64_t y, int64_t facing, int64_t formation);
 	void collect_orders();
-	void line_slots(const std::vector<int32_t> &ids, int64_t tx, int64_t ty, int64_t facing, std::vector<int64_t> &sx, std::vector<int64_t> &sy) const;
+	void formation_slots(const std::vector<int32_t> &ids, int64_t tx, int64_t ty, int64_t facing, int64_t formation, std::vector<int64_t> &sx, std::vector<int64_t> &sy) const;
 	bool line_of_sight(int64_t ax, int64_t ay, int64_t bx, int64_t by) const;
 	void next_waypoint(const std::vector<int32_t> &field, int64_t x, int64_t y, int64_t sx, int64_t sy, int64_t &ox, int64_t &oy) const;
 	void movement_update();
