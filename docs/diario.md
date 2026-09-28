@@ -84,3 +84,12 @@ Una entrada por sesión o semana: qué se hizo, qué falta, qué se decidió.
   5. *Gráficos demasiado básicos.* Es el arte v0; toca una pasada de arte.
 - **Rendimiento:** en Android el 3D se dibuja al 80 % de resolución (la interfaz sigue nítida) para acercarse a 60 FPS.
 - **APK:** el CI publica en la rama `apk` una versión ligera (release, solo arm64, 26 MB) y la universal (depuración, 56 MB).
+
+## 2026-09-28 · Prueba del director con la v0.1.6 → v0.1.7
+- **Resultado:** **60 FPS** en el Infinix (el 3D al 80 % funcionó). La rueda de órdenes le gusta y el ataque responde.
+- **Seguía sin poder seleccionar varias.** Causa: la pulsación larga en vacío solo seleccionaba por área si no había nada seleccionado, y lo habitual es tener ya una unidad seleccionada.
+- **v0.1.7:**
+  - Mantener pulsado en vacío y arrastrar = rectángulo **siempre**, con vibración corta y aviso "Arrastra para seleccionar".
+  - Doble toque en terreno vacío = todas las tropas visibles.
+  - El botón Área se ve activo (dorado) y muestra el aviso.
+  - Escenario de controles con 2 casos nuevos: rectángulo con selección previa y doble toque en vacío.

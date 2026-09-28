@@ -52,6 +52,10 @@ func _check(cond: bool, msg: String) -> void:
 		fails.append(msg)
 
 
+func _set_sel_single(c: Node, id: int) -> void:
+	c.set_selection(PackedInt32Array([id]))
+
+
 func _first_own_visible() -> int:
 	var rect := root.get_visible_rect()
 	var owners: PackedInt32Array = session.sim.owner()
@@ -132,6 +136,33 @@ func _run() -> void:
 	await _frames(2)
 	_check(c.selection.size() >= 1 and c.selection.has(id), "rectángulo de Área selecciona las unidades de dentro (%d)" % c.selection.size())
 	_check(not session.hud.area_button.button_pressed, "el modo Área se desactiva tras usarlo")
+
+	# 5c2. Con selección, mantener en vacío y arrastrar = rectángulo (el caso que fallaba en el móvil).
+	_set_sel_single(c, id)
+	var empty2 := Vector2(root.get_visible_rect().size.x * 0.6, root.get_visible_rect().size.y * 0.3)
+	p = _screen_of(id)
+	var corner := p - Vector2(70, 70)
+	_touch(corner, true)
+	var t1 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t1 < 600:
+		await process_frame
+	await _drag(corner, p + Vector2(70, 70))
+	_touch(p + Vector2(70, 70), false)
+	await _frames(2)
+	_check(c.selection.size() > 1, "con selección previa, mantener en vacío y arrastrar selecciona varias (%d)" % c.selection.size())
+
+	# 5c3. Doble toque en terreno vacío = todas las tropas visibles.
+	_set_sel_single(c, id)
+	_touch(empty2, true)
+	_touch(empty2, false)
+	_touch(empty2, true)
+	_touch(empty2, false)
+	await _frames(2)
+	_check(c.selection.size() > 1, "doble toque en vacío selecciona todas las visibles (%d)" % c.selection.size())
+
+	# Volver a una selección de solo lanceros (infantería) para la rueda.
+	c.set_selection(session.units_on_screen(0, session.sim.utype()[id]))
+	await _frames(1)
 
 	# 5d. Rueda: mantener pulsado sobre la selección, deslizar hasta Cuadrado y soltar (un gesto).
 	p = _screen_of(id)

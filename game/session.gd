@@ -14,7 +14,7 @@ const Hud = preload("res://ui/hud.gd")
 const Formation = preload("res://sim/formation.gd")
 const Commands = preload("res://sim/commands.gd")
 
-const VERSION := "0.1.6"
+const VERSION := "0.1.7"
 const TICK_S := 0.1
 const MAP := "res://data/mapas/paso_del_vado.json"
 

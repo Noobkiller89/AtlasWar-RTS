@@ -22,6 +22,7 @@ var area_button: Button
 var army_button: Button
 var engage_button: Button
 var radial: Control
+var _hint: Label
 var minimap: Control
 var overlay: Node2D
 var _pause_frame: ReferenceRect
@@ -87,7 +88,10 @@ func _ready() -> void:
 	area_button = _button("▢ Área", 22)
 	area_button.toggle_mode = true
 	area_button.custom_minimum_size = Vector2(130, 80)
-	area_button.toggled.connect(func(on): area_mode_toggled.emit(on))
+	area_button.toggled.connect(func(on):
+		area_button.modulate = GOLD.lightened(0.3) if on else Color.WHITE
+		show_hint("Arrastra para seleccionar" if on else "")
+		area_mode_toggled.emit(on))
 	row.add_child(area_button)
 	army_button = _button("👥 Ejército", 22)
 	army_button.custom_minimum_size = Vector2(150, 80)
@@ -109,7 +113,7 @@ func _ready() -> void:
 	root.add_child(bottom)
 	selection_label = Label.new()
 	selection_label.add_theme_font_size_override("font_size", 20)
-	selection_label.text = "Toca una unidad · doble toque: su tipo · ▢ Área o 👥 Ejército para varias"
+	selection_label.text = "Varias: mantén en vacío y arrastra · doble toque en vacío = todas las visibles"
 	bottom.add_child(selection_label)
 
 	formation_button = _button(FORMATION_LABELS[0], 24)
@@ -118,6 +122,18 @@ func _ready() -> void:
 	formation_button.position = Vector2(-216, -112)
 	formation_button.pressed.connect(func(): formation_cycled.emit())
 	root.add_child(formation_button)
+
+	_hint = Label.new()
+	_hint.add_theme_font_size_override("font_size", 30)
+	_hint.add_theme_color_override("font_color", GOLD)
+	_hint.add_theme_color_override("font_outline_color", Color.BLACK)
+	_hint.add_theme_constant_override("outline_size", 8)
+	_hint.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_hint.position = Vector2(-200, 90)
+	_hint.custom_minimum_size = Vector2(400, 40)
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_hint)
 
 	radial = RadialMenu.new()
 	radial.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -145,6 +161,10 @@ func _on_pause(pressed: bool) -> void:
 
 ## Rectángulo de selección de área (en coordenadas de pantalla); Rect2() para ocultarlo.
 var area_rect := Rect2()
+
+
+func show_hint(text: String) -> void:
+	_hint.text = text
 
 
 func is_paused() -> bool:

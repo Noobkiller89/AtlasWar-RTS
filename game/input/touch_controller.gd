@@ -58,9 +58,12 @@ func _process(_delta: float) -> void:
 			_set_selection(PackedInt32Array([_start_unit]))
 		_mode = Mode.RADIAL
 		radial_requested.emit(_start)
-	elif selection.is_empty():
-		# Mantener en vacío sin selección: selección por área.
+	else:
+		# Mantener en vacío: selección por rectángulo (siempre, haya o no selección).
 		_mode = Mode.AREA
+		session.hud.area_rect = Rect2(_start, Vector2(1, 1))
+		session.hud.show_hint("Arrastra para seleccionar")
+		Input.vibrate_handheld(30)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -151,7 +154,15 @@ func _tap(pos: Vector2) -> void:
 		_last_tap_time = _now()
 		_last_tap_type = t
 		return
-	if selection.is_empty():
+	# Doble toque en terreno vacío: todas las tropas propias visibles en pantalla.
+	if _now() - _last_tap_time < DOUBLE_TAP_S and _last_tap_type == -2:
+		_last_tap_time = -10.0
+		_set_selection(session.units_in_screen_rect(player, session.get_viewport().get_visible_rect()))
+		return
+	var was_empty := selection.is_empty()
+	_last_tap_time = _now()
+	_last_tap_type = -2
+	if was_empty:
 		return
 	_issue_move(_ground(pos), Commands.FACING_AUTO)
 
@@ -175,6 +186,7 @@ func _finish_area(pos: Vector2) -> void:
 		_tap(pos)
 	else:
 		_set_selection(session.units_in_screen_rect(player, rect))
+	session.hud.show_hint("")
 	if area_mode:
 		area_mode = false
 		session.hud.area_button.button_pressed = false
