@@ -4,11 +4,11 @@ extends RefCounted
 
 const Fixed = preload("res://sim/fixed.gd")
 
-enum { LLANO, AGUA, BOSQUE, VADO, CAMINO }
-const TERRAIN_NAMES := ["llano", "agua", "bosque", "vado", "camino"]
+enum { LLANO, AGUA, BOSQUE, VADO, CAMINO, BARRO, PUENTE }
+const TERRAIN_NAMES := ["llano", "agua", "bosque", "vado", "camino", "barro", "puente"]
 
 ## Coste de paso para rutas (10 = llano). 0 = intransitable.
-const MOVE_COST := [10, 0, 14, 20, 8]
+const MOVE_COST := [10, 0, 14, 20, 8, 16, 8]
 
 var w: int
 var h: int
@@ -25,8 +25,8 @@ func _init(width: int, height_cells: int) -> void:
 	terrain.resize(w * h)
 	height.resize(w * h)
 	height.fill(1)
-	speed_inf = PackedInt32Array([1024, 0, 717, 512, 1280])
-	speed_mnt = PackedInt32Array([1024, 0, 512, 512, 1280])
+	speed_inf = PackedInt32Array([1024, 0, 717, 512, 1280, 614, 1280])
+	speed_mnt = PackedInt32Array([1024, 0, 512, 512, 1280, 553, 1280])
 
 
 ## Construye la rejilla. `rules` es data/reglas/combate.json (opcional).
@@ -48,6 +48,10 @@ func _load_speeds(t: Dictionary) -> void:
 	speed_mnt[VADO] = speed_inf[VADO]
 	speed_inf[CAMINO] = _fx(t["camino"]["velocidad"])
 	speed_mnt[CAMINO] = speed_inf[CAMINO]
+	speed_inf[BARRO] = _fx(t["barro"]["velocidad"])
+	speed_mnt[BARRO] = _fx(float(t["barro"]["velocidad"]) * float(t["barro"]["montada_extra"]))
+	speed_inf[PUENTE] = speed_inf[CAMINO]
+	speed_mnt[PUENTE] = speed_inf[CAMINO]
 
 
 ## Número JSON (casillas o factor) a punto fijo.
@@ -92,6 +96,14 @@ func _apply_layer(layer: Dictionary) -> void:
 			level = 0
 		"camino":
 			t = CAMINO
+		"barro":
+			t = BARRO
+		"puente":
+			t = PUENTE
+			level = 0
+		"isla":
+			t = LLANO
+			level = 0
 		_:
 			push_error("capa de mapa desconocida: " + kind)
 			return

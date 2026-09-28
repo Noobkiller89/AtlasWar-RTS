@@ -1,0 +1,780 @@
+{
+ "_doc": "Paso del Vado: mapa Medieval 1v1 (128x128). Origen arriba-izquierda, x hacia el este, y hacia el sur. Simetría rotacional de 180º respecto a (64,64): cada elemento del jugador SO tiene su gemelo en (128-x, 128-y). Ver docs/05_mapa_paso_del_vado.md",
+ "id": "paso_del_vado",
+ "nombre": "Paso del Vado",
+ "ancho": 128,
+ "alto": 128,
+ "tamano": "pequeño (1v1)",
+ "duracion_objetivo_min": [
+  15,
+  20
+ ],
+ "capas": [
+  {
+   "tipo": "colina",
+   "nombre": "Colina del Cuervo",
+   "centro": [
+    48,
+    84
+   ],
+   "radio": 7,
+   "nivel": 2
+  },
+  {
+   "tipo": "colina",
+   "nombre": "Colina del Cuervo",
+   "centro": [
+    80,
+    44
+   ],
+   "radio": 7,
+   "nivel": 2
+  },
+  {
+   "tipo": "colina",
+   "nombre": "Loma del Vigía",
+   "centro": [
+    26,
+    50
+   ],
+   "radio": 4,
+   "nivel": 2
+  },
+  {
+   "tipo": "colina",
+   "nombre": "Loma del Vigía",
+   "centro": [
+    102,
+    78
+   ],
+   "radio": 4,
+   "nivel": 2
+  },
+  {
+   "tipo": "bosque",
+   "nombre": "Bosque del Oeste",
+   "puntos": [
+    [
+     4,
+     58
+    ],
+    [
+     4,
+     124
+    ]
+   ],
+   "ancho": 8
+  },
+  {
+   "tipo": "bosque",
+   "nombre": "Bosque del Oeste",
+   "puntos": [
+    [
+     124,
+     70
+    ],
+    [
+     124,
+     4
+    ]
+   ],
+   "ancho": 8
+  },
+  {
+   "tipo": "bosque",
+   "nombre": "Bosque Negro",
+   "centro": [
+    12,
+    30
+   ],
+   "radio": 8
+  },
+  {
+   "tipo": "bosque",
+   "nombre": "Bosque Negro",
+   "centro": [
+    116,
+    98
+   ],
+   "radio": 8
+  },
+  {
+   "tipo": "bosque",
+   "nombre": "Soto de los Ciervos",
+   "centro": [
+    42,
+    114
+   ],
+   "radio": 4
+  },
+  {
+   "tipo": "bosque",
+   "nombre": "Soto de los Ciervos",
+   "centro": [
+    86,
+    14
+   ],
+   "radio": 4
+  },
+  {
+   "tipo": "bosque",
+   "nombre": "Arboleda del Molino",
+   "centro": [
+    36,
+    58
+   ],
+   "radio": 3
+  },
+  {
+   "tipo": "bosque",
+   "nombre": "Arboleda del Molino",
+   "centro": [
+    92,
+    70
+   ],
+   "radio": 3
+  },
+  {
+   "tipo": "barro",
+   "nombre": "Orillas",
+   "puntos": [
+    [
+     0,
+     6
+    ],
+    [
+     18,
+     20
+    ],
+    [
+     34,
+     38
+    ],
+    [
+     50,
+     48
+    ],
+    [
+     64,
+     64
+    ],
+    [
+     78,
+     80
+    ],
+    [
+     94,
+     90
+    ],
+    [
+     110,
+     108
+    ],
+    [
+     128,
+     122
+    ]
+   ],
+   "ancho": 10
+  },
+  {
+   "tipo": "camino",
+   "nombre": "Calzada del Puente",
+   "puntos": [
+    [
+     24,
+     104
+    ],
+    [
+     40,
+     88
+    ],
+    [
+     58,
+     70
+    ]
+   ],
+   "ancho": 2
+  },
+  {
+   "tipo": "camino",
+   "nombre": "Calzada del Puente",
+   "puntos": [
+    [
+     104,
+     24
+    ],
+    [
+     88,
+     40
+    ],
+    [
+     70,
+     58
+    ]
+   ],
+   "ancho": 2
+  },
+  {
+   "tipo": "camino",
+   "nombre": "Camino del Vado",
+   "puntos": [
+    [
+     24,
+     104
+    ],
+    [
+     20,
+     72
+    ],
+    [
+     28,
+     48
+    ],
+    [
+     34,
+     40
+    ]
+   ],
+   "ancho": 1.5
+  },
+  {
+   "tipo": "camino",
+   "nombre": "Camino del Vado",
+   "puntos": [
+    [
+     104,
+     24
+    ],
+    [
+     108,
+     56
+    ],
+    [
+     100,
+     80
+    ],
+    [
+     94,
+     88
+    ]
+   ],
+   "ancho": 1.5
+  },
+  {
+   "tipo": "rio",
+   "nombre": "Río Atlas",
+   "puntos": [
+    [
+     0,
+     6
+    ],
+    [
+     18,
+     20
+    ],
+    [
+     34,
+     38
+    ],
+    [
+     50,
+     48
+    ],
+    [
+     64,
+     64
+    ],
+    [
+     78,
+     80
+    ],
+    [
+     94,
+     90
+    ],
+    [
+     110,
+     108
+    ],
+    [
+     128,
+     122
+    ]
+   ],
+   "ancho": 4
+  },
+  {
+   "tipo": "vado",
+   "nombre": "Vado del Norte",
+   "centro": [
+    34,
+    38
+   ],
+   "radio": 3
+  },
+  {
+   "tipo": "vado",
+   "nombre": "Vado del Norte",
+   "centro": [
+    94,
+    90
+   ],
+   "radio": 3
+  },
+  {
+   "tipo": "isla",
+   "nombre": "Isla de la Ermita",
+   "centro": [
+    64,
+    64
+   ],
+   "radio": 3.5
+  },
+  {
+   "tipo": "puente",
+   "nombre": "Puente de Piedra (mitad)",
+   "puntos": [
+    [
+     57,
+     71
+    ],
+    [
+     62,
+     66
+    ]
+   ],
+   "ancho": 3
+  },
+  {
+   "tipo": "puente",
+   "nombre": "Puente de Piedra (mitad)",
+   "puntos": [
+    [
+     71,
+     57
+    ],
+    [
+     66,
+     62
+    ]
+   ],
+   "ancho": 3
+  }
+ ],
+ "recursos": [
+  {
+   "tipo": "bayas",
+   "pos": [
+    16,
+    96
+   ],
+   "cantidad": 900,
+   "nombre": "Zarzal",
+   "zona": "base"
+  },
+  {
+   "tipo": "bayas",
+   "pos": [
+    112,
+    32
+   ],
+   "cantidad": 900,
+   "nombre": "Zarzal",
+   "zona": "base"
+  },
+  {
+   "tipo": "caza",
+   "pos": [
+    40,
+    110
+   ],
+   "cantidad": 400,
+   "nombre": "Ciervos del Soto",
+   "zona": "base"
+  },
+  {
+   "tipo": "caza",
+   "pos": [
+    88,
+    18
+   ],
+   "cantidad": 400,
+   "nombre": "Ciervos del Soto",
+   "zona": "base"
+  },
+  {
+   "tipo": "mina_oro",
+   "pos": [
+    32,
+    118
+   ],
+   "cantidad": 1500,
+   "nombre": "Mina de la Base",
+   "zona": "base"
+  },
+  {
+   "tipo": "mina_oro",
+   "pos": [
+    96,
+    10
+   ],
+   "cantidad": 1500,
+   "nombre": "Mina de la Base",
+   "zona": "base"
+  },
+  {
+   "tipo": "cantera",
+   "pos": [
+    12,
+    112
+   ],
+   "cantidad": 1200,
+   "nombre": "Cantera Gris",
+   "zona": "base"
+  },
+  {
+   "tipo": "cantera",
+   "pos": [
+    116,
+    16
+   ],
+   "cantidad": 1200,
+   "nombre": "Cantera Gris",
+   "zona": "base"
+  },
+  {
+   "tipo": "mina_hierro",
+   "pos": [
+    36,
+    96
+   ],
+   "cantidad": 1000,
+   "nombre": "Veta de la Base",
+   "zona": "base"
+  },
+  {
+   "tipo": "mina_hierro",
+   "pos": [
+    92,
+    32
+   ],
+   "cantidad": 1000,
+   "nombre": "Veta de la Base",
+   "zona": "base"
+  },
+  {
+   "tipo": "mina_oro",
+   "pos": [
+    14,
+    66
+   ],
+   "cantidad": 2000,
+   "nombre": "Oro del Robledal",
+   "zona": "exp_robledal"
+  },
+  {
+   "tipo": "mina_oro",
+   "pos": [
+    114,
+    62
+   ],
+   "cantidad": 2000,
+   "nombre": "Oro del Robledal",
+   "zona": "exp_robledal"
+  },
+  {
+   "tipo": "mina_hierro",
+   "pos": [
+    24,
+    62
+   ],
+   "cantidad": 1500,
+   "nombre": "Hierro del Robledal",
+   "zona": "exp_robledal"
+  },
+  {
+   "tipo": "mina_hierro",
+   "pos": [
+    104,
+    66
+   ],
+   "cantidad": 1500,
+   "nombre": "Hierro del Robledal",
+   "zona": "exp_robledal"
+  },
+  {
+   "tipo": "mina_oro",
+   "pos": [
+    54,
+    90
+   ],
+   "cantidad": 2500,
+   "nombre": "Oro Rico del Cuervo",
+   "zona": "exp_cuervo"
+  },
+  {
+   "tipo": "mina_oro",
+   "pos": [
+    74,
+    38
+   ],
+   "cantidad": 2500,
+   "nombre": "Oro Rico del Cuervo",
+   "zona": "exp_cuervo"
+  },
+  {
+   "tipo": "cantera",
+   "pos": [
+    42,
+    92
+   ],
+   "cantidad": 1500,
+   "nombre": "Cantera del Cuervo",
+   "zona": "exp_cuervo"
+  },
+  {
+   "tipo": "cantera",
+   "pos": [
+    86,
+    36
+   ],
+   "cantidad": 1500,
+   "nombre": "Cantera del Cuervo",
+   "zona": "exp_cuervo"
+  },
+  {
+   "tipo": "bayas",
+   "pos": [
+    24,
+    42
+   ],
+   "cantidad": 600,
+   "nombre": "Huertos del Molino",
+   "zona": "exp_molino"
+  },
+  {
+   "tipo": "bayas",
+   "pos": [
+    104,
+    86
+   ],
+   "cantidad": 600,
+   "nombre": "Huertos del Molino",
+   "zona": "exp_molino"
+  },
+  {
+   "tipo": "mina_hierro",
+   "pos": [
+    64,
+    64
+   ],
+   "cantidad": 800,
+   "nombre": "Hierro de la Isla",
+   "zona": "isla"
+  }
+ ],
+ "zonas_expansion": [
+  {
+   "id": "exp_robledal_so",
+   "nombre": "Robledal",
+   "pos": [
+    18,
+    64
+   ],
+   "radio": 8,
+   "desc": "Segunda base segura: pegada al Bosque del Oeste y a la boca de la Senda del Bosque Negro (vigílala)."
+  },
+  {
+   "id": "exp_robledal_ne",
+   "nombre": "Robledal",
+   "pos": [
+    110,
+    64
+   ],
+   "radio": 8,
+   "desc": "Segunda base segura: pegada al Bosque del Oeste y a la boca de la Senda del Bosque Negro (vigílala)."
+  },
+  {
+   "id": "exp_cuervo_so",
+   "nombre": "Colina del Cuervo",
+   "pos": [
+    48,
+    86
+   ],
+   "radio": 8,
+   "desc": "Expansión rica y en altura (+1 alcance, +2 visión) que domina la Calzada del Puente. Expuesta."
+  },
+  {
+   "id": "exp_cuervo_ne",
+   "nombre": "Colina del Cuervo",
+   "pos": [
+    80,
+    42
+   ],
+   "radio": 8,
+   "desc": "Expansión rica y en altura (+1 alcance, +2 visión) que domina la Calzada del Puente. Expuesta."
+  },
+  {
+   "id": "exp_molino_so",
+   "nombre": "Molino Viejo",
+   "pos": [
+    24,
+    44
+   ],
+   "radio": 7,
+   "desc": "Junto al Vado del Norte: controla el cruce. La más disputada del lado propio."
+  },
+  {
+   "id": "exp_molino_ne",
+   "nombre": "Molino Viejo",
+   "pos": [
+    104,
+    84
+   ],
+   "radio": 7,
+   "desc": "Junto al Vado del Norte: controla el cruce. La más disputada del lado propio."
+  }
+ ],
+ "neutrales": [
+  {
+   "tipo": "atalaya",
+   "nombre": "Atalaya del Vado",
+   "pos": [
+    28,
+    40
+   ],
+   "captura": "unidades a 4 casillas sin enemigos durante 15 s",
+   "efecto": "torre (ataque 8, alcance 8) y radio de control 10 para quien la tenga"
+  },
+  {
+   "tipo": "atalaya",
+   "nombre": "Atalaya del Vado",
+   "pos": [
+    100,
+    88
+   ],
+   "captura": "unidades a 4 casillas sin enemigos durante 15 s",
+   "efecto": "torre (ataque 8, alcance 8) y radio de control 10 para quien la tenga"
+  },
+  {
+   "tipo": "aldea",
+   "nombre": "Aldea del Molino",
+   "pos": [
+    20,
+    46
+   ],
+   "captura": "unidades a 5 casillas sin enemigos durante 20 s",
+   "efecto": "+1 comida/s y +5 de población máxima"
+  },
+  {
+   "tipo": "aldea",
+   "nombre": "Aldea del Molino",
+   "pos": [
+    108,
+    82
+   ],
+   "captura": "unidades a 5 casillas sin enemigos durante 20 s",
+   "efecto": "+1 comida/s y +5 de población máxima"
+  },
+  {
+   "tipo": "ermita",
+   "nombre": "Ermita de la Isla",
+   "pos": [
+    64,
+    64
+   ],
+   "captura": "unidades a 3 casillas sin enemigos durante 20 s",
+   "efecto": "Reliquia: +1 Conocimiento/s y +10 moral máxima a las unidades en radio 12"
+  },
+  {
+   "tipo": "puente",
+   "nombre": "Puente de Piedra",
+   "pos": [
+    64,
+    64
+   ],
+   "efecto": "Dos mitades de 3 pilares (1500 de vida cada pilar). Si caen los 3 pilares de una mitad, esa mitad se derrumba de forma permanente (colapso en cadena)."
+  }
+ ],
+ "sendas_emboscada": [
+  {
+   "id": "senda_bosque_negro",
+   "nombre": "Senda del Bosque Negro",
+   "entrada": [
+    8,
+    40
+   ],
+   "salida": [
+    40,
+    8
+   ],
+   "transito_s": {
+    "infantería": 40,
+    "montada": 25,
+    "asedio": null
+   },
+   "capacidad_pob": 20,
+   "visible": "Minimapa del dueño: punto discontinuo en tránsito. El rival la detecta si tiene una unidad o edificio a 12 casillas de la salida (Estradiote: 15)."
+  },
+  {
+   "id": "senda_hondonada",
+   "nombre": "Senda de la Hondonada",
+   "entrada": [
+    120,
+    88
+   ],
+   "salida": [
+    88,
+    120
+   ],
+   "transito_s": {
+    "infantería": 40,
+    "montada": 25,
+    "asedio": null
+   },
+   "capacidad_pob": 20,
+   "visible": "Minimapa del dueño: punto discontinuo en tránsito. El rival la detecta si tiene una unidad o edificio a 12 casillas de la salida (Estradiote: 15)."
+  }
+ ],
+ "inicio": [
+  {
+   "jugador": 0,
+   "nombre": "Suroeste",
+   "cg": [
+    24,
+    104
+   ],
+   "recolectores": 2,
+   "unidades": [
+    [
+     "lancero",
+     4
+    ],
+    [
+     "arquero",
+     2
+    ]
+   ]
+  },
+  {
+   "jugador": 1,
+   "nombre": "Noreste",
+   "cg": [
+    104,
+    24
+   ],
+   "recolectores": 2,
+   "unidades": [
+    [
+     "lancero",
+     4
+    ],
+    [
+     "arquero",
+     2
+    ]
+   ]
+  }
+ ]
+}

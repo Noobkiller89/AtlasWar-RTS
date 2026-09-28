@@ -1,7 +1,7 @@
 # PROMPT MAESTRO — ATLAS WAR (v2)
 
 > Brief técnico y de diseño del director, copiado tal como llegó (2026-09-28).
-> **Incompleto:** el mensaje se cortó en la sección 19. Faltan el resto de la 19 y las siguientes (código, plan de producción, forma de trabajo, primera tarea); se añadirán cuando lleguen.
+> Recibido en dos mensajes (secciones 1-19 y 19-23); aquí unidos.
 > Las decisiones posteriores que lo matizan están en `docs/00_plan_maestro.md` y `docs/02_construccion_bases.md`.
 
 ---
@@ -339,4 +339,108 @@ Regla de oro: si una orden necesita más de 2 toques, está mal diseñada.
 - Piedra: tierra, bronce, pieles, hogueras.
 - Bronce: cobre, estaño, mármol temprano, púrpura.
 - Clásica: mármol, púrpura, oro, columnas.
-- Medieval: piedra, madera, *(el mensaje se cortó aquí)*
+- Medieval: piedra, madera, hierro, estandartes.
+- Pólvora: acero, pólvora, humo, uniformes.
+- Imperial: latón, carbón, vapor, colonial.
+- Industrial: óxido, humo, lluvia ácida, neón temprano.
+- Moderna: hormigón, camuflaje digital, neón cian y magenta, negro carbón.
+
+### Marte
+Rojo óxido, blanco, cian de iluminación, naranja de polvo. Interiores presurizados con luz fría. Exteriores con sol duro y sombras negras. Todo industrial, remachado, parcheado.
+
+### Estilo
+- Isométrico, legible, con desgaste visible.
+- Unidades con silueta clara y rol reconocible a primera vista.
+- Edificios con secciones destructibles visibles.
+- Terreno con cráteres permanentes.
+- Andamios visibles durante la construcción.
+
+## 20. Código
+
+Necesito que diseñes la arquitectura del juego:
+- Estructura de carpetas.
+- Módulos: unidades, edificios, construcción, economía, combate, clima, colapso, terraformación, IA, mapa de conquista, misiones, UI.
+- Patrones: ECS o componentes, máquina de estados, eventos.
+- Datos: unidades, edificios, tecnologías y misiones en archivos de datos (JSON, YAML) separados del código.
+- Guardado: partidas guardables en cualquier momento, con estado completo.
+- IA: scripted pero agresiva. Ataca, expande, defiende, construye. Con personalidad por facción.
+- Rendimiento: object pooling, LOD, culling, pathfinding jerárquico.
+- Modding: si es posible, datos externos editables.
+
+Empieza por la arquitectura general y el módulo de combate y construcción.
+
+## 21. Plan de producción
+
+### Fase 1 — Prototipo (2-3 meses)
+- Un mapa, dos facciones.
+- Una era: Medieval. Formaciones, moral, asedio simple.
+- Construcción de bases completa: sidebar, colocación, territorio, recolectores, nodos estructurales.
+- Una mecánica ambiental: tormenta.
+- IA simple que ataca y construye.
+- Objetivo: que sea divertido en 10 minutos.
+
+### Fase 2 — Vertical slice (3-4 meses)
+- Tres eras: Piedra, Medieval, Industrial.
+- Cuatro facciones con identidad clara.
+- Sistema de ruina simplificado.
+- Una misión de campaña completa.
+- Objetivo: que se sienta como un RTS de verdad.
+
+### Fase 3 — Campaña Tierra (6-9 meses)
+- Ocho eras completas.
+- Mapa de conquista mundial.
+- Campaña persistente.
+- Objetivo: que lo juegues durante meses.
+
+### Fase 4 — Puente y Campaña Marte (4-6 meses)
+- Misión de lanzamiento.
+- Mapa marciano.
+- Dos eras: Colonización y Terraformación.
+- Descompresión en cadena.
+- Objetivo: cerrar el arco.
+
+### Fase 5 — Pulido
+- Balance, UI, rendimiento.
+- Multijugador si quieres.
+- Editor de mapas si puedes.
+
+> Nota: el director decidió después que el multijugador **sí** va, y desde el núcleo (ver `docs/00_plan_maestro.md`).
+
+## 22. Cómo quiero que trabajes
+
+1. Pregunta antes de asumir. Si algo no está claro, pregunta.
+2. Propón alternativas. Si ves una solución mejor, dila.
+3. Justifica decisiones. No solo qué, también por qué.
+4. Trabaja por fases. No avances sin mi confirmación.
+5. Sé concreto. Números, nombres, coordenadas, stats.
+6. Piensa en móvil. Cada decisión debe tener en cuenta el táctil.
+7. Respeta los pilares. Si algo los rompe, no lo hagas.
+8. Documenta. Cada decisión debe quedar escrita.
+
+## 23. Primera tarea
+
+Empieza por la Fase 1 — Prototipo. Necesito que me entregues:
+
+1. Elección de motor con justificación (Godot 4, Unity o propio).
+2. Arquitectura general del prototipo, con módulo de combate y construcción.
+3. Sistema de construcción de bases completo:
+   - Sidebar táctil con pestañas.
+   - Modo colocación con fantasma.
+   - Territorio y radio de control.
+   - Recolectores y refinerías.
+   - Nodos estructurales y colapso en cadena.
+   - Defensas: muros, torretas, búnkeres.
+4. Diseño de la era Medieval con las 4 facciones:
+   - 8-10 unidades por facción con stats completos.
+   - 10-12 edificios por facción.
+   - Árbol tecnológico.
+5. Diseño de un mapa Medieval 1v1 con coordenadas, recursos, zonas de expansión, rutas.
+6. Diseño de la mecánica de tormenta con números concretos.
+7. Wireframe del sidebar táctil y de la UI de combate.
+8. Plan de implementación semana a semana para 3 meses.
+
+Cuando termines, espera mi confirmación antes de avanzar a la Fase 2.
+
+---
+
+Fin del prompt maestro.

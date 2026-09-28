@@ -96,3 +96,25 @@ func test_no_obedece_ordenes_de_otro_jugador() -> void:
 	sim.queue_command(Commands.move(1, PackedInt32Array([0]), Fixed.cell_center(20), Fixed.cell_center(50)))
 	sim.step()
 	check_eq(sim.world.state[0], sim.world.IDLE, "estado")
+
+
+func test_paso_del_vado_conectado_por_puente_y_vados() -> void:
+	const Grid = preload("res://sim/grid.gd")
+	const Pathing = preload("res://sim/pathing.gd")
+	var def: Dictionary = Fixture.load_json("res://data/mapas/paso_del_vado.json")
+	var g = Grid.from_def(def, Fixture.rules())
+	check_eq(g.terrain[g.idx(64, 64)], Grid.LLANO, "isla central")
+	check_eq(g.terrain[g.idx(60, 68)], Grid.PUENTE, "puente")
+	check_eq(g.terrain[g.idx(34, 38)], Grid.VADO, "vado norte")
+	var field := Pathing.flow_field(g, 104, 24)
+	check(field[g.idx(24, 104)] < Pathing.INF, "J1 llega a J2 con puente")
+	# Sin puente (derrumbado), se debe poder cruzar por los vados.
+	var sin_puente: Dictionary = def.duplicate(true)
+	sin_puente["capas"] = sin_puente["capas"].filter(func(c): return c["tipo"] != "puente")
+	var g2 = Grid.from_def(sin_puente, Fixture.rules())
+	var field2 := Pathing.flow_field(g2, 104, 24)
+	check(field2[g2.idx(24, 104)] < Pathing.INF, "J1 llega a J2 por los vados")
+	check(field2[g2.idx(24, 104)] > field[g.idx(24, 104)], "el rodeo por los vados es más largo")
+	# Simetría rotacional: mismo coste desde J1 a J2 que al revés.
+	var back := Pathing.flow_field(g, 24, 104)
+	check_eq(back[g.idx(104, 24)], field[g.idx(24, 104)], "simetría de distancias")

@@ -1,0 +1,64 @@
+{
+  "_doc": "Tormenta (clima temporal) de la era Medieval. Ver docs/06_tormenta.md. Tiempos en segundos de juego, distancias en casillas.",
+  "modelo": "celda_movil",
+  "programacion": {
+    "primera_no_antes_de_s": 300,
+    "intervalo_entre_tormentas_s": [240, 360],
+    "max_simultaneas": 1,
+    "_doc": "Tras terminar una tormenta, la siguiente llega entre 4 y 6 minutos después (RNG determinista de la partida). En una escaramuza de 20 min hay 2-3 tormentas."
+  },
+  "celda": {
+    "radio": 30,
+    "velocidad": 0.35,
+    "_doc_trayectoria": "Entra por un borde del mapa elegido al azar y lo cruza en línea recta hacia el borde opuesto, pasando a menos de 20 casillas del centro. En un mapa de 128 casillas tarda unos 6 min en cruzar, pero solo está activa durante sus fases.",
+    "fases": [
+      {"id": "aviso", "duracion_s": 30, "intensidad": 0.0, "desc": "El cielo oscurece, viento. El minimapa muestra la celda y su dirección. Todos los jugadores la ven."},
+      {"id": "frente", "duracion_s": 15, "intensidad": 0.5},
+      {"id": "pico", "duracion_s": [60, 90], "intensidad": 1.0},
+      {"id": "disipacion", "duracion_s": 20, "intensidad": 0.5}
+    ]
+  },
+  "efectos_en_pico": {
+    "_doc": "Se aplican dentro de la celda escalados por la intensidad de la fase (0.5 en frente y disipación).",
+    "vision_mult": 0.5,
+    "vision_minima": 3,
+    "danio_distancia_mult": 0.6,
+    "alcance_distancia_mod": -2,
+    "velocidad_mult": 0.85,
+    "recoleccion_mult": 0.75,
+    "moral_por_s_fuera_de_territorio": -0.3,
+    "fuego": "desactivado (flechas incendiarias y quema de edificios)",
+    "construccion_mult": 0.8,
+    "caminos_de_tierra_a_barro": {"activo": true, "persiste_tras_tormenta_s": 60},
+    "vados": {"velocidad": 0.3, "_doc": "Crecida: los vados se vuelven casi impracticables durante el pico."}
+  },
+  "rayos": {
+    "cada_s": 8,
+    "objetivo": "estructura más alta dentro de la celda (torres primero); si no hay, casilla aleatoria",
+    "danio": 60,
+    "tipo_danio": "contundente",
+    "prob_incendio_madera": 0.15,
+    "incendio": {"danio_por_s": 5, "duracion_s": 20},
+    "aviso_visual_s": 1.0
+  },
+  "despues": {
+    "campos_bonus": {"mult": 1.1, "duracion_s": 120, "_doc": "La lluvia riega: +10% comida en campos durante 2 min."}
+  },
+  "facciones": {
+    "estepa": {
+      "ocultacion": {"sin_atacar_s": 3, "detectado_a": 4},
+      "emboscada": {"mult_danio_primer_golpe": 1.5, "moral": -15},
+      "jinete_tormenta": {"velocidad": 2.2, "sin_penalizacion_vision": true},
+      "totem_conocimiento_mult": 1.5
+    },
+    "liga": {"aviso_extra_s": 15, "_doc": "Almanaque (pasiva). Con Tablas astronómicas: +30 s más y trayectoria exacta."},
+    "imperio": {"suministro_perdida_mult": 1.5, "_doc": "Los convoyes se atascan: el Suministro fuera de territorio cae un 50% más rápido."},
+    "helios": {"seguro": 0.5, "_doc": "Seguro de la Compañía: recupera en oro el 50% del coste de reparación de daños causados por rayos."}
+  },
+  "ia": {
+    "estepa": "ataca dentro de la tormenta",
+    "imperio": "se repliega a territorio y cierra puertas",
+    "liga": "reposiciona tiradores fuera de la celda",
+    "helios": "sigue produciendo; protege campos"
+  }
+}

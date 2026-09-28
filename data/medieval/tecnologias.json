@@ -1,0 +1,948 @@
+{
+ "_doc": "Árbol tecnológico de la era Medieval. \"edificio\" es la plantilla (cg, almacen, campo, cuartel, establo, taller, herreria, saber); cada facción la investiga en su edificio de esa plantilla. Tiempos antes del bonus Gremios de la Liga (-20%). Ver docs/04.",
+ "tecnologias": [
+  {
+   "id": "estadio_2",
+   "nombre": "Estadio II: Castillo",
+   "faccion": "todas",
+   "edificio": "cg",
+   "estadio": 1,
+   "coste": {
+    "conocimiento": 150,
+    "comida": 400,
+    "oro": 200
+   },
+   "tiempo_s": 90,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "jugador",
+     "stat": "estadio",
+     "op": "set",
+     "valor": 2
+    }
+   ],
+   "desc": "Desbloquea unidades, edificios y tecnologías de estadio II. Requiere 2 edificios distintos además del Cuartel General."
+  },
+  {
+   "id": "estadio_3",
+   "nombre": "Estadio III: Corona",
+   "faccion": "todas",
+   "edificio": "cg",
+   "estadio": 2,
+   "coste": {
+    "conocimiento": 350,
+    "comida": 800,
+    "oro": 400,
+    "hierro": 150
+   },
+   "tiempo_s": 120,
+   "req": [
+    "estadio_2"
+   ],
+   "efectos": [
+    {
+     "objetivo": "jugador",
+     "stat": "estadio",
+     "op": "set",
+     "valor": 3
+    }
+   ],
+   "desc": "Desbloquea asedio pesado y las tecnologías finales."
+  },
+  {
+   "id": "cartografia",
+   "nombre": "Cartografía",
+   "faccion": "todas",
+   "edificio": "cg",
+   "estadio": 1,
+   "coste": {
+    "conocimiento": 80
+   },
+   "tiempo_s": 40,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "todas_unidades",
+     "stat": "vision",
+     "op": "add",
+     "valor": 2
+    },
+    {
+     "objetivo": "baliza",
+     "stat": "radio_control",
+     "op": "add",
+     "valor": 2
+    }
+   ],
+   "desc": "+2 de visión a todas las unidades; Balizas con +2 de radio."
+  },
+  {
+   "id": "yugo_reforzado",
+   "nombre": "Yugo reforzado",
+   "faccion": "todas",
+   "edificio": "almacen",
+   "estadio": 1,
+   "coste": {
+    "conocimiento": 60
+   },
+   "tiempo_s": 30,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "recolector",
+     "stat": "capacidad",
+     "op": "mul",
+     "valor": 1.2
+    }
+   ],
+   "desc": "Recolectores +20% de capacidad."
+  },
+  {
+   "id": "ruedas_herradas",
+   "nombre": "Ruedas herradas",
+   "faccion": "todas",
+   "edificio": "almacen",
+   "estadio": 1,
+   "coste": {
+    "conocimiento": 80
+   },
+   "tiempo_s": 40,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "recolector",
+     "stat": "velocidad",
+     "op": "mul",
+     "valor": 1.15
+    }
+   ],
+   "desc": "Recolectores +15% de velocidad."
+  },
+  {
+   "id": "carros_de_gran_carga",
+   "nombre": "Carros de gran carga",
+   "faccion": "todas",
+   "edificio": "almacen",
+   "estadio": 2,
+   "coste": {
+    "conocimiento": 150
+   },
+   "tiempo_s": 60,
+   "req": [
+    "yugo_reforzado"
+   ],
+   "efectos": [
+    {
+     "objetivo": "recolector",
+     "stat": "capacidad",
+     "op": "mul",
+     "valor": 1.3
+    },
+    {
+     "objetivo": "recolector",
+     "stat": "vida",
+     "op": "add",
+     "valor": 30
+    }
+   ],
+   "desc": "Recolectores +30% de capacidad y +30 de vida."
+  },
+  {
+   "id": "mineria_profunda",
+   "nombre": "Minería profunda",
+   "faccion": "todas",
+   "edificio": "almacen",
+   "estadio": 2,
+   "coste": {
+    "conocimiento": 100
+   },
+   "tiempo_s": 45,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "fuente:cantera,mina_oro,mina_hierro",
+     "stat": "ritmo",
+     "op": "mul",
+     "valor": 1.15
+    }
+   ],
+   "desc": "Minas y canteras +15% de ritmo de recolección."
+  },
+  {
+   "id": "collar_de_caballo",
+   "nombre": "Collar de caballo",
+   "faccion": "todas",
+   "edificio": "campo",
+   "estadio": 1,
+   "coste": {
+    "conocimiento": 70
+   },
+   "tiempo_s": 35,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "fuente:campo",
+     "stat": "ritmo",
+     "op": "mul",
+     "valor": 1.2
+    }
+   ],
+   "desc": "Campos +20%."
+  },
+  {
+   "id": "rotacion_trienal",
+   "nombre": "Rotación trienal",
+   "faccion": "todas",
+   "edificio": "campo",
+   "estadio": 2,
+   "coste": {
+    "conocimiento": 150
+   },
+   "tiempo_s": 60,
+   "req": [
+    "collar_de_caballo"
+   ],
+   "efectos": [
+    {
+     "objetivo": "fuente:campo",
+     "stat": "ritmo",
+     "op": "mul",
+     "valor": 1.25
+    }
+   ],
+   "desc": "Campos +25% adicional."
+  },
+  {
+   "id": "cota_de_malla",
+   "nombre": "Cota de malla",
+   "faccion": "todas",
+   "edificio": "herreria",
+   "estadio": 1,
+   "coste": {
+    "conocimiento": 80,
+    "hierro": 50
+   },
+   "tiempo_s": 40,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "rol:infanteria",
+     "stat": "defensa",
+     "op": "add",
+     "valor": 1
+    }
+   ],
+   "desc": "Infantería +1 defensa."
+  },
+  {
+   "id": "armadura_de_placas",
+   "nombre": "Armadura de placas",
+   "faccion": "todas",
+   "edificio": "herreria",
+   "estadio": 3,
+   "coste": {
+    "conocimiento": 180,
+    "hierro": 100
+   },
+   "tiempo_s": 70,
+   "req": [
+    "cota_de_malla"
+   ],
+   "efectos": [
+    {
+     "objetivo": "rol:infanteria",
+     "stat": "defensa",
+     "op": "add",
+     "valor": 1
+    }
+   ],
+   "desc": "Infantería +1 defensa (total +2). Visible: placas brillantes."
+  },
+  {
+   "id": "barda",
+   "nombre": "Barda",
+   "faccion": "todas",
+   "edificio": "herreria",
+   "estadio": 2,
+   "coste": {
+    "conocimiento": 100,
+    "hierro": 60
+   },
+   "tiempo_s": 45,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "clase:montada",
+     "stat": "defensa",
+     "op": "add",
+     "valor": 1
+    }
+   ],
+   "desc": "Caballería +1 defensa."
+  },
+  {
+   "id": "flechas_punzantes",
+   "nombre": "Flechas punzantes",
+   "faccion": "todas",
+   "edificio": "herreria",
+   "estadio": 1,
+   "coste": {
+    "conocimiento": 80
+   },
+   "tiempo_s": 40,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "rol:distancia",
+     "stat": "ataque",
+     "op": "add",
+     "valor": 1
+    }
+   ],
+   "desc": "Tiradores +1 ataque."
+  },
+  {
+   "id": "acero_templado",
+   "nombre": "Acero templado",
+   "faccion": "todas",
+   "edificio": "herreria",
+   "estadio": 2,
+   "coste": {
+    "conocimiento": 120,
+    "hierro": 60
+   },
+   "tiempo_s": 50,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "cuerpo_a_cuerpo",
+     "stat": "ataque",
+     "op": "add",
+     "valor": 1
+    }
+   ],
+   "desc": "Cuerpo a cuerpo +1 ataque."
+  },
+  {
+   "id": "instruccion_en_formacion",
+   "nombre": "Instrucción en formación",
+   "faccion": "todas",
+   "edificio": "cuartel",
+   "estadio": 1,
+   "coste": {
+    "conocimiento": 100
+   },
+   "tiempo_s": 45,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "reglas",
+     "stat": "cambio_formacion_s",
+     "op": "set",
+     "valor": 1.5
+    },
+    {
+     "objetivo": "formacion:cuadrado",
+     "stat": "velocidad",
+     "op": "set",
+     "valor": 0.5
+    }
+   ],
+   "desc": "Cambio de formación en 1,5 s (antes 3). Cuadrado se mueve a 0,5."
+  },
+  {
+   "id": "estandartes",
+   "nombre": "Estandartes",
+   "faccion": "todas",
+   "edificio": "cuartel",
+   "estadio": 2,
+   "coste": {
+    "conocimiento": 120
+   },
+   "tiempo_s": 50,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "moral",
+     "stat": "regeneracion",
+     "op": "mul",
+     "valor": 1.5
+    },
+    {
+     "objetivo": "moral",
+     "stat": "huida_bajo",
+     "op": "set",
+     "valor": 15
+    }
+   ],
+   "desc": "Moral se recupera +50% y se huye a 15 (antes 20)."
+  },
+  {
+   "id": "arco_compuesto",
+   "nombre": "Arco compuesto",
+   "faccion": "todas",
+   "edificio": "cuartel",
+   "estadio": 2,
+   "coste": {
+    "conocimiento": 160
+   },
+   "tiempo_s": 60,
+   "req": [
+    "flechas_punzantes"
+   ],
+   "efectos": [
+    {
+     "objetivo": "rol:distancia",
+     "stat": "alcance",
+     "op": "add",
+     "valor": 1
+    }
+   ],
+   "desc": "Tiradores +1 alcance."
+  },
+  {
+   "id": "estribos",
+   "nombre": "Estribos",
+   "faccion": "todas",
+   "edificio": "establo",
+   "estadio": 2,
+   "coste": {
+    "conocimiento": 120
+   },
+   "tiempo_s": 50,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "clase:montada",
+     "stat": "velocidad",
+     "op": "mul",
+     "valor": 1.1
+    },
+    {
+     "objetivo": "carga",
+     "stat": "bonus_danio",
+     "op": "add",
+     "valor": 3
+    }
+   ],
+   "desc": "Caballería +10% velocidad; carga +3."
+  },
+  {
+   "id": "ingenieria_de_asedio",
+   "nombre": "Ingeniería de asedio",
+   "faccion": "todas",
+   "edificio": "taller",
+   "estadio": 3,
+   "coste": {
+    "conocimiento": 180
+   },
+   "tiempo_s": 70,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "rol:asedio",
+     "stat": "vida",
+     "op": "mul",
+     "valor": 1.2
+    },
+    {
+     "objetivo": "rol:asedio",
+     "stat": "alcance",
+     "op": "add",
+     "valor": 1
+    }
+   ],
+   "desc": "Asedio +20% vida y +1 alcance."
+  },
+  {
+   "id": "contrapeso",
+   "nombre": "Contrapeso",
+   "faccion": "todas",
+   "edificio": "taller",
+   "estadio": 3,
+   "coste": {
+    "conocimiento": 200
+   },
+   "tiempo_s": 80,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "rol:asedio",
+     "stat": "cadencia_s",
+     "op": "mul",
+     "valor": 0.85
+    }
+   ],
+   "desc": "Asedio dispara un 15% más rápido."
+  },
+  {
+   "id": "mamposteria",
+   "nombre": "Mampostería",
+   "faccion": "todas",
+   "edificio": "saber",
+   "estadio": 2,
+   "coste": {
+    "conocimiento": 100,
+    "piedra": 100
+   },
+   "tiempo_s": 50,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "edificios",
+     "stat": "vida",
+     "op": "mul",
+     "valor": 1.15
+    }
+   ],
+   "desc": "Edificios +15% vida."
+  },
+  {
+   "id": "arquitectura",
+   "nombre": "Arquitectura",
+   "faccion": "todas",
+   "edificio": "saber",
+   "estadio": 3,
+   "coste": {
+    "conocimiento": 150
+   },
+   "tiempo_s": 60,
+   "req": [
+    "mamposteria"
+   ],
+   "efectos": [
+    {
+     "objetivo": "secciones:soporte",
+     "stat": "vida",
+     "op": "mul",
+     "valor": 1.3
+    }
+   ],
+   "desc": "Secciones de soporte +30%: el colapso en cadena cuesta más."
+  },
+  {
+   "id": "matacanes",
+   "nombre": "Matacanes",
+   "faccion": "todas",
+   "edificio": "saber",
+   "estadio": 2,
+   "coste": {
+    "conocimiento": 140
+   },
+   "tiempo_s": 60,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "torres",
+     "stat": "ataque",
+     "op": "add",
+     "valor": 2
+    },
+    {
+     "objetivo": "torres",
+     "stat": "alcance_minimo",
+     "op": "set",
+     "valor": 0
+    }
+   ],
+   "desc": "Torres +2 ataque y disparan a pie de muro."
+  },
+  {
+   "id": "raciones",
+   "nombre": "Raciones de campaña",
+   "faccion": "imperio",
+   "edificio": "almacen",
+   "estadio": 1,
+   "coste": {
+    "conocimiento": 90
+   },
+   "tiempo_s": 40,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "suministro",
+     "stat": "perdida_cada_s",
+     "op": "set",
+     "valor": 4.5
+    }
+   ],
+   "desc": "El Suministro dura +50% fuera de territorio."
+  },
+  {
+   "id": "caminos_imperiales",
+   "nombre": "Caminos imperiales",
+   "faccion": "imperio",
+   "edificio": "saber",
+   "estadio": 2,
+   "coste": {
+    "conocimiento": 150,
+    "piedra": 100
+   },
+   "tiempo_s": 60,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "terreno:camino",
+     "stat": "velocidad_territorio_propio",
+     "op": "mul",
+     "valor": 1.15
+    },
+    {
+     "objetivo": "imp_carreta",
+     "stat": "radio_aprovisionar",
+     "op": "set",
+     "valor": 9
+    }
+   ],
+   "desc": "En territorio propio, caminos +15%; Carreta aprovisiona en radio 9."
+  },
+  {
+   "id": "testudo_mejorado",
+   "nombre": "Testudo mejorado",
+   "faccion": "imperio",
+   "edificio": "cuartel",
+   "estadio": 2,
+   "coste": {
+    "conocimiento": 110
+   },
+   "tiempo_s": 45,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "imp_legionario",
+     "stat": "testudo_duracion_s",
+     "op": "set",
+     "valor": 12
+    }
+   ],
+   "desc": "Testudo dura 12 s."
+  },
+  {
+   "id": "murallas_dobles",
+   "nombre": "Murallas dobles",
+   "faccion": "imperio",
+   "edificio": "saber",
+   "estadio": 2,
+   "coste": {
+    "conocimiento": 160,
+    "piedra": 150
+   },
+   "tiempo_s": 70,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "imp_muralla",
+     "stat": "doble",
+     "op": "set",
+     "valor": true
+    }
+   ],
+   "desc": "Permite murallas de dos filas: la interior solo recibe daño si cae la exterior."
+  },
+  {
+   "id": "caballos_de_estepa",
+   "nombre": "Caballos de la estepa",
+   "faccion": "estepa",
+   "edificio": "establo",
+   "estadio": 2,
+   "coste": {
+    "conocimiento": 130
+   },
+   "tiempo_s": 50,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "clase:montada",
+     "stat": "velocidad",
+     "op": "mul",
+     "valor": 1.1
+    }
+   ],
+   "desc": "Toda unidad montada (también recolectores) +10% velocidad."
+  },
+  {
+   "id": "presagio_del_cielo",
+   "nombre": "Presagio del cielo",
+   "faccion": "estepa",
+   "edificio": "saber",
+   "estadio": 1,
+   "coste": {
+    "conocimiento": 90
+   },
+   "tiempo_s": 40,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "tormenta",
+     "stat": "aviso_extra_s",
+     "op": "add",
+     "valor": 30
+    },
+    {
+     "objetivo": "tormenta",
+     "stat": "ocultacion_tras_s",
+     "op": "set",
+     "valor": 2
+    }
+   ],
+   "desc": "Ve la tormenta 30 s antes; se oculta tras 2 s sin atacar (antes 3)."
+  },
+  {
+   "id": "tributo",
+   "nombre": "Tributo",
+   "faccion": "estepa",
+   "edificio": "saber",
+   "estadio": 2,
+   "coste": {
+    "conocimiento": 140
+   },
+   "tiempo_s": 60,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "saqueo",
+     "stat": "porcentaje",
+     "op": "set",
+     "valor": 0.5
+    }
+   ],
+   "desc": "Saqueo 50% (antes 30%)."
+  },
+  {
+   "id": "arco_recurvo",
+   "nombre": "Arco recurvo",
+   "faccion": "estepa",
+   "edificio": "establo",
+   "estadio": 2,
+   "coste": {
+    "conocimiento": 150
+   },
+   "tiempo_s": 60,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "est_arquero_caballo",
+     "stat": "alcance",
+     "op": "add",
+     "valor": 1
+    },
+    {
+     "objetivo": "est_arquero_caballo",
+     "stat": "penalizacion_movimiento",
+     "op": "set",
+     "valor": 0.15
+    }
+   ],
+   "desc": "Arquero a Caballo +1 alcance; dispara en movimiento con -15% (antes -30%)."
+  },
+  {
+   "id": "tablas_astronomicas",
+   "nombre": "Tablas astronómicas",
+   "faccion": "liga",
+   "edificio": "saber",
+   "estadio": 1,
+   "coste": {
+    "conocimiento": 90
+   },
+   "tiempo_s": 40,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "tormenta",
+     "stat": "aviso_extra_s",
+     "op": "add",
+     "valor": 30
+    },
+    {
+     "objetivo": "tormenta",
+     "stat": "ver_trayectoria",
+     "op": "set",
+     "valor": true
+    }
+   ],
+   "desc": "Ve la tormenta 30 s antes y su trayectoria exacta. Semilla del Control del clima."
+  },
+  {
+   "id": "banca",
+   "nombre": "Banca",
+   "faccion": "liga",
+   "edificio": "almacen",
+   "estadio": 2,
+   "coste": {
+    "conocimiento": 140
+   },
+   "tiempo_s": 60,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "mercado",
+     "stat": "oro_por_s",
+     "op": "add",
+     "valor": 0.1
+    }
+   ],
+   "desc": "Cada Mercado genera 0,1 oro/s."
+  },
+  {
+   "id": "contratos_largos",
+   "nombre": "Contratos largos",
+   "faccion": "liga",
+   "edificio": "establo",
+   "estadio": 2,
+   "coste": {
+    "conocimiento": 130
+   },
+   "tiempo_s": 50,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "liga_condotiero",
+     "stat": "moral_max",
+     "op": "set",
+     "valor": 90
+    },
+    {
+     "objetivo": "liga_condotiero",
+     "stat": "mantenimiento",
+     "op": "mul",
+     "valor": 0.5
+    }
+   ],
+   "desc": "Condotieros: moral máxima 90 y mantenimiento -50%."
+  },
+  {
+   "id": "picas_largas",
+   "nombre": "Picas largas",
+   "faccion": "liga",
+   "edificio": "cuartel",
+   "estadio": 2,
+   "coste": {
+    "conocimiento": 120
+   },
+   "tiempo_s": 50,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "liga_piquero",
+     "stat": "alcance",
+     "op": "add",
+     "valor": 0.5
+    },
+    {
+     "objetivo": "liga_piquero",
+     "stat": "carga_reflejada",
+     "op": "mul",
+     "valor": 1.2
+    }
+   ],
+   "desc": "Piqueros +0,5 alcance y +20% de carga reflejada."
+  },
+  {
+   "id": "cadena_de_montaje",
+   "nombre": "Cadena de montaje",
+   "faccion": "helios",
+   "edificio": "saber",
+   "estadio": 2,
+   "coste": {
+    "conocimiento": 150
+   },
+   "tiempo_s": 60,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "lote",
+     "stat": "tiempo",
+     "op": "mul",
+     "valor": 0.9
+    }
+   ],
+   "desc": "Lotes un 10% más rápidos."
+  },
+  {
+   "id": "dividendos",
+   "nombre": "Dividendos",
+   "faccion": "helios",
+   "edificio": "cg",
+   "estadio": 1,
+   "coste": {
+    "conocimiento": 90
+   },
+   "tiempo_s": 40,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "dividendo",
+     "stat": "legitimidad",
+     "op": "set",
+     "valor": 15
+    }
+   ],
+   "desc": "El Dividendo da +15 de Legitimidad (antes +10)."
+  },
+  {
+   "id": "polvora_refinada",
+   "nombre": "Pólvora refinada",
+   "faccion": "helios",
+   "edificio": "herreria",
+   "estadio": 3,
+   "coste": {
+    "conocimiento": 170,
+    "hierro": 80
+   },
+   "tiempo_s": 70,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "hel_bombarda",
+     "stat": "reventon",
+     "op": "set",
+     "valor": 0.03
+    }
+   ],
+   "desc": "Reventón de Bombarda 3% (antes 10%)."
+  },
+  {
+   "id": "modulos_estandar",
+   "nombre": "Módulos estándar",
+   "faccion": "helios",
+   "edificio": "taller",
+   "estadio": 2,
+   "coste": {
+    "conocimiento": 140
+   },
+   "tiempo_s": 60,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "modular",
+     "stat": "bonus_por_modulo",
+     "op": "set",
+     "valor": 0.15
+    }
+   ],
+   "desc": "Fábricas modulares +15% por módulo (antes +10%)."
+  },
+  {
+   "id": "contratos_de_leva",
+   "nombre": "Contratos de leva",
+   "faccion": "helios",
+   "edificio": "cuartel",
+   "estadio": 2,
+   "coste": {
+    "conocimiento": 120
+   },
+   "tiempo_s": 50,
+   "req": [],
+   "efectos": [
+    {
+     "objetivo": "lote",
+     "stat": "tamano",
+     "op": "set",
+     "valor": 8
+    }
+   ],
+   "desc": "Lotes de 8 unidades (antes 5)."
+  }
+ ]
+}

@@ -1,0 +1,1877 @@
+{
+ "_doc": "Edificios de la era Medieval. Valores FINALES (ya incluyen los modificadores de construcción de cada facción). Radios en casillas. Ver docs/02 y docs/04.",
+ "dependencias_nodos": {
+  "cg": "sin él no se colocan edificios nuevos y la base pierde bonus",
+  "refineria": "sus recolectores no pueden depositar",
+  "fabrica": "sin ella no se produce asedio",
+  "energia": "(Industrial+) las defensas conectadas se apagan"
+ },
+ "plantillas_secciones": {
+  "_doc": "Colapso: una sección cae si su vida llega a 0 o si caen TODAS las secciones que la sostienen. El edificio queda destruido cuando caen todas sus secciones de soporte (o la marcada como crítica). El melé y los tiradores dañan primero las secciones exteriores; el asedio elige sección. Cada sección que cae hace 40 de daño contundente a unidades en radio 1,5.",
+  "cg": [
+   {
+    "id": "cimientos",
+    "tipo": "soporte",
+    "vida_pct": 30,
+    "sostiene": [
+     "salon",
+     "torre_mando"
+    ],
+    "solo_asedio": true
+   },
+   {
+    "id": "salon",
+    "tipo": "cuerpo",
+    "vida_pct": 50,
+    "sostiene": []
+   },
+   {
+    "id": "torre_mando",
+    "tipo": "remate",
+    "vida_pct": 20,
+    "sostiene": [],
+    "al_caer": "-4 visión y sin alarma (Helios: base paralizada)"
+   }
+  ],
+  "almacen": [
+   {
+    "id": "pilares",
+    "tipo": "soporte",
+    "vida_pct": 40,
+    "sostiene": [
+     "nave"
+    ]
+   },
+   {
+    "id": "nave",
+    "tipo": "cuerpo",
+    "vida_pct": 60,
+    "sostiene": [],
+    "al_caer": "no acepta depósitos"
+   }
+  ],
+  "ligero": [
+   {
+    "id": "estructura",
+    "tipo": "soporte",
+    "vida_pct": 50,
+    "sostiene": [
+     "tejado"
+    ]
+   },
+   {
+    "id": "tejado",
+    "tipo": "cuerpo",
+    "vida_pct": 50,
+    "sostiene": [],
+    "al_caer": "función al 50%"
+   }
+  ],
+  "produccion": [
+   {
+    "id": "muro_carga",
+    "tipo": "soporte",
+    "vida_pct": 40,
+    "sostiene": [
+     "ala_a",
+     "ala_b"
+    ]
+   },
+   {
+    "id": "ala_a",
+    "tipo": "cuerpo",
+    "vida_pct": 30,
+    "sostiene": [],
+    "al_caer": "producción -50%"
+   },
+   {
+    "id": "ala_b",
+    "tipo": "cuerpo",
+    "vida_pct": 30,
+    "sostiene": [],
+    "al_caer": "producción -50%"
+   }
+  ],
+  "muralla": [
+   {
+    "id": "lienzo",
+    "tipo": "soporte",
+    "vida_pct": 100,
+    "sostiene": [],
+    "al_caer": "brecha de 1 casilla; con Murallas Dobles se expone la fila interior"
+   }
+  ],
+  "puerta": [
+   {
+    "id": "torreon_izq",
+    "tipo": "soporte",
+    "vida_pct": 35,
+    "sostiene": [
+     "hoja"
+    ]
+   },
+   {
+    "id": "torreon_der",
+    "tipo": "soporte",
+    "vida_pct": 35,
+    "sostiene": [
+     "hoja"
+    ]
+   },
+   {
+    "id": "hoja",
+    "tipo": "cuerpo",
+    "vida_pct": 30,
+    "sostiene": [],
+    "al_caer": "paso abierto de 3 casillas"
+   }
+  ],
+  "torre": [
+   {
+    "id": "base",
+    "tipo": "soporte",
+    "vida_pct": 50,
+    "sostiene": [
+     "fuste"
+    ]
+   },
+   {
+    "id": "fuste",
+    "tipo": "cuerpo",
+    "vida_pct": 30,
+    "sostiene": [
+     "almenas"
+    ]
+   },
+   {
+    "id": "almenas",
+    "tipo": "remate",
+    "vida_pct": 20,
+    "sostiene": [],
+    "al_caer": "-2 alcance, guarnición sin protección"
+   }
+  ],
+  "casamata": [
+   {
+    "id": "muros",
+    "tipo": "soporte",
+    "vida_pct": 60,
+    "sostiene": [
+     "techo"
+    ]
+   },
+   {
+    "id": "techo",
+    "tipo": "cuerpo",
+    "vida_pct": 40,
+    "sostiene": [],
+    "al_caer": "la guarnición recibe daño de proyectiles"
+   }
+  ],
+  "fortaleza": [
+   {
+    "id": "cimiento_este",
+    "tipo": "soporte",
+    "vida_pct": 20,
+    "sostiene": [
+     "homenaje",
+     "lienzo_este"
+    ]
+   },
+   {
+    "id": "cimiento_oeste",
+    "tipo": "soporte",
+    "vida_pct": 20,
+    "sostiene": [
+     "homenaje",
+     "lienzo_oeste"
+    ]
+   },
+   {
+    "id": "homenaje",
+    "tipo": "cuerpo",
+    "vida_pct": 30,
+    "sostiene": [],
+    "critica": true
+   },
+   {
+    "id": "lienzo_este",
+    "tipo": "cuerpo",
+    "vida_pct": 15,
+    "sostiene": [],
+    "al_caer": "-2 proyectiles"
+   },
+   {
+    "id": "lienzo_oeste",
+    "tipo": "cuerpo",
+    "vida_pct": 15,
+    "sostiene": [],
+    "al_caer": "-2 proyectiles"
+   }
+  ]
+ },
+ "comunes": {
+  "_doc": "Estructuras comunes a todas las facciones (no cuentan en el límite de 10-12).",
+  "baliza": {
+   "nombre": "Baliza",
+   "categoria": "soporte",
+   "coste": {
+    "madera": 25
+   },
+   "tiempo_s": 10,
+   "vida": 150,
+   "defensa": 0,
+   "tam": [
+    1,
+    1
+   ],
+   "radio_control": 6,
+   "construye": "cualquier unidad militar, fuera del territorio",
+   "funcion": "Amplía territorio y visión. Barata y frágil."
+  },
+  "estacas": {
+   "nombre": "Estacas",
+   "categoria": "trampa",
+   "coste": {
+    "madera": 15
+   },
+   "tiempo_s": 6,
+   "vida": 120,
+   "tam": [
+    1,
+    1
+   ],
+   "funcion": "Anula la carga y hace 20 de daño de asta a la caballería que la cruza."
+  },
+  "foso": {
+   "nombre": "Foso",
+   "categoria": "trampa",
+   "coste": {
+    "madera": 10
+   },
+   "tiempo_s": 8,
+   "vida": 0,
+   "tam": [
+    1,
+    1
+   ],
+   "funcion": "Terreno barro permanente en 1 casilla; bloquea arietes. Se rellena con 30 madera."
+  }
+ },
+ "edificios": [
+  {
+   "id": "imp_palacio",
+   "nombre": "Palacio del Sol",
+   "faccion": "imperio",
+   "plantilla": "cg",
+   "categoria": "cuartel_general",
+   "coste": {
+    "madera": 350,
+    "piedra": 250,
+    "oro": 100
+   },
+   "tiempo_s": 120,
+   "vida": 2400,
+   "defensa": 8,
+   "tam": [
+    5,
+    5
+   ],
+   "radio_control": 16,
+   "nodo": "cg",
+   "secciones": "cg",
+   "funcion": "Cuartel General: construye, genera bueyes, asciende de estadio, investiga economía.",
+   "produce": [
+    "imp_buey"
+   ],
+   "investiga": [
+    "estadio_2",
+    "estadio_3",
+    "cartografia"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": "Cimientos: solo los daña el asedio; si caen, cae todo el palacio.",
+   "movil_una_vez": {
+    "plegar_s": 30,
+    "velocidad": 0.4,
+    "desplegar_s": 30
+   }
+  },
+  {
+   "id": "imp_almacen",
+   "nombre": "Almacén Imperial",
+   "faccion": "imperio",
+   "plantilla": "almacen",
+   "categoria": "economia",
+   "coste": {
+    "madera": 150
+   },
+   "tiempo_s": 30,
+   "vida": 1000,
+   "defensa": 4,
+   "tam": [
+    3,
+    3
+   ],
+   "radio_control": 7,
+   "nodo": "refineria",
+   "secciones": "almacen",
+   "funcion": "Refinería: depósito de todos los recursos. Genera bueyes gratis (1 cada 45 s, máx. 3). Produce Carretas de Suministro.",
+   "produce": [
+    "imp_buey",
+    "imp_carreta"
+   ],
+   "investiga": [
+    "yugo_reforzado",
+    "ruedas_herradas",
+    "carros_de_gran_carga",
+    "mineria_profunda",
+    "raciones"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": "Pilares: si caen, la nave se hunde y el almacén deja de aceptar depósitos."
+  },
+  {
+   "id": "imp_terraza",
+   "nombre": "Terraza de Cultivo",
+   "faccion": "imperio",
+   "plantilla": "campo",
+   "categoria": "economia",
+   "coste": {
+    "madera": 60
+   },
+   "tiempo_s": 15,
+   "vida": 300,
+   "defensa": 0,
+   "tam": [
+    3,
+    3
+   ],
+   "radio_control": 4,
+   "secciones": "ligero",
+   "funcion": "Crea un campo de comida infinito (3×3) junto al que trabajan los bueyes.",
+   "produce": [],
+   "investiga": [
+    "collar_de_caballo",
+    "rotacion_trienal"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "imp_cuartel",
+   "nombre": "Cuartel de Legión",
+   "faccion": "imperio",
+   "plantilla": "cuartel",
+   "categoria": "produccion",
+   "coste": {
+    "madera": 175
+   },
+   "tiempo_s": 40,
+   "vida": 1500,
+   "defensa": 5,
+   "tam": [
+    4,
+    3
+   ],
+   "radio_control": 7,
+   "secciones": "produccion",
+   "funcion": "Infantería y tiradores.",
+   "produce": [
+    "imp_lancero",
+    "imp_legionario",
+    "imp_arquero",
+    "imp_ballestero"
+   ],
+   "investiga": [
+    "instruccion_en_formacion",
+    "estandartes",
+    "arco_compuesto",
+    "testudo_mejorado"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": "Muro de carga central: al caer se desploman ambas alas."
+  },
+  {
+   "id": "imp_establo",
+   "nombre": "Establo Imperial",
+   "faccion": "imperio",
+   "plantilla": "establo",
+   "categoria": "produccion",
+   "coste": {
+    "madera": 200,
+    "oro": 25
+   },
+   "tiempo_s": 45,
+   "vida": 1500,
+   "defensa": 5,
+   "tam": [
+    4,
+    4
+   ],
+   "radio_control": 7,
+   "secciones": "produccion",
+   "funcion": "Caballería pesada.",
+   "produce": [
+    "imp_catafracto"
+   ],
+   "investiga": [
+    "estribos"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "imp_taller",
+   "nombre": "Taller de Asedio",
+   "faccion": "imperio",
+   "plantilla": "taller",
+   "categoria": "produccion",
+   "coste": {
+    "madera": 225,
+    "hierro": 50
+   },
+   "tiempo_s": 55,
+   "vida": 1400,
+   "defensa": 5,
+   "tam": [
+    4,
+    4
+   ],
+   "radio_control": 7,
+   "nodo": "fabrica",
+   "secciones": "produccion",
+   "funcion": "Nodo fábrica. Ingenieros y trebuchets.",
+   "produce": [
+    "imp_ingeniero",
+    "imp_trebuchet"
+   ],
+   "investiga": [
+    "ingenieria_de_asedio",
+    "contrapeso"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "imp_forja",
+   "nombre": "Forja Imperial",
+   "faccion": "imperio",
+   "plantilla": "herreria",
+   "categoria": "investigacion",
+   "coste": {
+    "madera": 150,
+    "piedra": 75
+   },
+   "tiempo_s": 40,
+   "vida": 1400,
+   "defensa": 6,
+   "tam": [
+    3,
+    3
+   ],
+   "radio_control": 6,
+   "secciones": "ligero",
+   "funcion": "Mejoras de armas y armaduras.",
+   "produce": [],
+   "investiga": [
+    "cota_de_malla",
+    "armadura_de_placas",
+    "barda",
+    "flechas_punzantes",
+    "acero_templado"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "imp_archivo",
+   "nombre": "Archivo Imperial",
+   "faccion": "imperio",
+   "plantilla": "saber",
+   "categoria": "investigacion",
+   "coste": {
+    "madera": 175,
+    "piedra": 125
+   },
+   "tiempo_s": 50,
+   "vida": 1600,
+   "defensa": 6,
+   "tam": [
+    3,
+    3
+   ],
+   "radio_control": 8,
+   "conocimiento_s": 0.5,
+   "secciones": "ligero",
+   "funcion": "Investigación general. Genera 0,5 de Conocimiento/s.",
+   "produce": [],
+   "investiga": [
+    "mamposteria",
+    "arquitectura",
+    "matacanes",
+    "caminos_imperiales",
+    "murallas_dobles"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "imp_muralla",
+   "nombre": "Muralla del Sol",
+   "faccion": "imperio",
+   "plantilla": "muralla",
+   "categoria": "defensa",
+   "coste": {
+    "piedra": 5
+   },
+   "tiempo_s": 5,
+   "vida": 1125,
+   "defensa": 12,
+   "tam": [
+    1,
+    1
+   ],
+   "radio_control": 0,
+   "secciones": "muralla",
+   "por_segmento": true,
+   "funcion": "Muralla por segmentos. Con Murallas Dobles se construye en dos filas. Incluye la variante Puerta (50 piedra, 3×1).",
+   "produce": [],
+   "investiga": [],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": "",
+   "variante_puerta": {
+    "coste": {
+     "piedra": 40
+    },
+    "vida": 2500,
+    "tam": [
+     3,
+     1
+    ],
+    "secciones": "puerta"
+   },
+   "doble_con_tecnologia": "murallas_dobles"
+  },
+  {
+   "id": "imp_torre",
+   "nombre": "Torre de Vigía",
+   "faccion": "imperio",
+   "plantilla": "torre",
+   "categoria": "defensa",
+   "coste": {
+    "piedra": 80,
+    "madera": 40
+   },
+   "tiempo_s": 50,
+   "vida": 1500,
+   "defensa": 10,
+   "tam": [
+    2,
+    2
+   ],
+   "radio_control": 10,
+   "secciones": "torre",
+   "ataque": {
+    "valor": 8,
+    "tipo": "perforante",
+    "cadencia_s": 2.0,
+    "alcance": 8,
+    "proyectiles": 1,
+    "proyectil_extra_por_guarnicion": 1
+   },
+   "guarnicion": 4,
+   "funcion": "Torre antipersona guarnecible.",
+   "produce": [],
+   "investiga": [],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": "Base: si cae, la torre entera se derrumba sobre lo que tenga debajo."
+  },
+  {
+   "id": "imp_casamata",
+   "nombre": "Casamata de Piedra",
+   "faccion": "imperio",
+   "plantilla": "casamata",
+   "categoria": "defensa",
+   "coste": {
+    "piedra": 120,
+    "madera": 40
+   },
+   "tiempo_s": 45,
+   "vida": 2000,
+   "defensa": 12,
+   "tam": [
+    3,
+    3
+   ],
+   "radio_control": 6,
+   "secciones": "casamata",
+   "guarnicion": 6,
+   "guarnicion_efecto": {
+    "alcance": 2,
+    "defensa": 3
+   },
+   "funcion": "Búnker: 6 infantes a cubierto (+2 alcance, +3 defensa).",
+   "produce": [],
+   "investiga": [],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "imp_fortaleza",
+   "nombre": "Fortaleza del Sol",
+   "faccion": "imperio",
+   "plantilla": "fortaleza",
+   "categoria": "especial",
+   "coste": {
+    "piedra": 480,
+    "oro": 160
+   },
+   "tiempo_s": 150,
+   "vida": 6000,
+   "defensa": 15,
+   "tam": [
+    6,
+    6
+   ],
+   "radio_control": 20,
+   "secciones": "fortaleza",
+   "ataque": {
+    "valor": 8,
+    "tipo": "perforante",
+    "cadencia_s": 2.0,
+    "alcance": 10,
+    "proyectiles": 4,
+    "proyectil_extra_por_guarnicion": 1
+   },
+   "guarnicion": 20,
+   "funcion": "Especial: gran radio, 4 flechas, guarnición 20, recarga Suministro en radio 12.",
+   "produce": [],
+   "investiga": [],
+   "req": {
+    "estadio": 2
+   },
+   "punto_debil": "Torre del homenaje sostenida por dos cimientos: tumba los dos y cae la fortaleza."
+  },
+  {
+   "id": "est_ordu",
+   "nombre": "Ordu del Khan",
+   "faccion": "estepa",
+   "plantilla": "cg",
+   "categoria": "cuartel_general",
+   "coste": {
+    "madera": 262,
+    "piedra": 188,
+    "oro": 75
+   },
+   "tiempo_s": 120,
+   "vida": 1680,
+   "defensa": 8,
+   "tam": [
+    5,
+    5
+   ],
+   "radio_control": 12,
+   "nodo": "cg",
+   "secciones": "cg",
+   "funcion": "Cuartel General sobre ruedas: se empaqueta en 10 s y se mueve (0,5). Produce jinetes recolectores, carros de construcción y tambores.",
+   "produce": [
+    "est_jinete_recolector",
+    "est_carro_construccion",
+    "est_tambor"
+   ],
+   "investiga": [
+    "estadio_2",
+    "estadio_3",
+    "cartografia"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": "Ejes del carro: si caen, el Ordu ya no puede moverse.",
+   "movil": {
+    "empaquetar_s": 10,
+    "velocidad": 0.5
+   }
+  },
+  {
+   "id": "est_campamento",
+   "nombre": "Campamento de Caza",
+   "faccion": "estepa",
+   "plantilla": "almacen",
+   "categoria": "economia",
+   "coste": {
+    "madera": 112
+   },
+   "tiempo_s": 30,
+   "vida": 700,
+   "defensa": 4,
+   "tam": [
+    3,
+    3
+   ],
+   "radio_control": 7,
+   "nodo": "refineria",
+   "secciones": "almacen",
+   "funcion": "Refinería ligera. Empaquetable como el Ordu.",
+   "produce": [],
+   "investiga": [
+    "yugo_reforzado",
+    "ruedas_herradas",
+    "carros_de_gran_carga",
+    "mineria_profunda"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": "",
+   "movil": {
+    "empaquetar_s": 10,
+    "velocidad": 0.6
+   }
+  },
+  {
+   "id": "est_corral",
+   "nombre": "Corral",
+   "faccion": "estepa",
+   "plantilla": "campo",
+   "categoria": "economia",
+   "coste": {
+    "madera": 45
+   },
+   "tiempo_s": 15,
+   "vida": 210,
+   "defensa": 0,
+   "tam": [
+    3,
+    3
+   ],
+   "radio_control": 4,
+   "secciones": "ligero",
+   "funcion": "Ganado: campo de comida infinito (3×3). +25% si el recolector es Jinete.",
+   "produce": [],
+   "investiga": [
+    "collar_de_caballo",
+    "rotacion_trienal"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "est_cuartel",
+   "nombre": "Cuartel de Clan",
+   "faccion": "estepa",
+   "plantilla": "cuartel",
+   "categoria": "produccion",
+   "coste": {
+    "madera": 131
+   },
+   "tiempo_s": 40,
+   "vida": 1050,
+   "defensa": 5,
+   "tam": [
+    4,
+    3
+   ],
+   "radio_control": 7,
+   "secciones": "produccion",
+   "funcion": "Infantería ligera y arqueros a pie.",
+   "produce": [
+    "est_guerrero",
+    "est_arquero_clan"
+   ],
+   "investiga": [
+    "instruccion_en_formacion",
+    "estandartes",
+    "arco_compuesto"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "est_campamento_jinetes",
+   "nombre": "Campamento de Jinetes",
+   "faccion": "estepa",
+   "plantilla": "establo",
+   "categoria": "produccion",
+   "coste": {
+    "madera": 150,
+    "oro": 19
+   },
+   "tiempo_s": 45,
+   "vida": 1050,
+   "defensa": 5,
+   "tam": [
+    4,
+    4
+   ],
+   "radio_control": 7,
+   "secciones": "produccion",
+   "funcion": "Toda la caballería. Horda: -20% de tiempo.",
+   "produce": [
+    "est_jinete",
+    "est_arquero_caballo",
+    "est_jinete_hierro"
+   ],
+   "investiga": [
+    "estribos",
+    "caballos_de_estepa",
+    "arco_recurvo"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "est_taller",
+   "nombre": "Taller de Clan",
+   "faccion": "estepa",
+   "plantilla": "taller",
+   "categoria": "produccion",
+   "coste": {
+    "madera": 169,
+    "hierro": 38
+   },
+   "tiempo_s": 55,
+   "vida": 980,
+   "defensa": 5,
+   "tam": [
+    4,
+    4
+   ],
+   "radio_control": 7,
+   "nodo": "fabrica",
+   "secciones": "produccion",
+   "funcion": "Nodo fábrica. Arietes y catapultas.",
+   "produce": [
+    "est_ariete",
+    "est_catapulta"
+   ],
+   "investiga": [
+    "ingenieria_de_asedio",
+    "contrapeso"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "est_herreria",
+   "nombre": "Herrería de Clan",
+   "faccion": "estepa",
+   "plantilla": "herreria",
+   "categoria": "investigacion",
+   "coste": {
+    "madera": 112,
+    "piedra": 56
+   },
+   "tiempo_s": 40,
+   "vida": 980,
+   "defensa": 6,
+   "tam": [
+    3,
+    3
+   ],
+   "radio_control": 6,
+   "secciones": "ligero",
+   "funcion": "Armas y armaduras.",
+   "produce": [],
+   "investiga": [
+    "cota_de_malla",
+    "armadura_de_placas",
+    "barda",
+    "flechas_punzantes",
+    "acero_templado"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "est_totem",
+   "nombre": "Tótem del Cielo",
+   "faccion": "estepa",
+   "plantilla": "saber",
+   "categoria": "investigacion",
+   "coste": {
+    "madera": 131,
+    "piedra": 94
+   },
+   "tiempo_s": 50,
+   "vida": 1120,
+   "defensa": 6,
+   "tam": [
+    3,
+    3
+   ],
+   "radio_control": 8,
+   "conocimiento_s": 0.5,
+   "secciones": "ligero",
+   "funcion": "Investigación. 0,5 Conocimiento/s (+50% en tormenta). Entrena al Jinete de Tormenta.",
+   "produce": [
+    "est_jinete_tormenta"
+   ],
+   "investiga": [
+    "mamposteria",
+    "matacanes",
+    "presagio_del_cielo",
+    "tributo"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": "",
+   "conocimiento_tormenta_mult": 1.5
+  },
+  {
+   "id": "est_mercado_botin",
+   "nombre": "Mercado de Botín",
+   "faccion": "estepa",
+   "plantilla": "mercado",
+   "categoria": "economia",
+   "coste": {
+    "madera": 131,
+    "piedra": 56
+   },
+   "tiempo_s": 45,
+   "vida": 1260,
+   "defensa": 5,
+   "tam": [
+    4,
+    4
+   ],
+   "radio_control": 7,
+   "secciones": "ligero",
+   "funcion": "Comercio. Vende con +20% de precio los recursos obtenidos por Saqueo.",
+   "produce": [],
+   "investiga": [],
+   "req": {
+    "estadio": 2
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "est_empalizada",
+   "nombre": "Empalizada",
+   "faccion": "estepa",
+   "plantilla": "muralla",
+   "categoria": "defensa",
+   "coste": {
+    "madera": 4
+   },
+   "tiempo_s": 5,
+   "vida": 630,
+   "defensa": 12,
+   "tam": [
+    1,
+    1
+   ],
+   "radio_control": 0,
+   "secciones": "muralla",
+   "por_segmento": true,
+   "funcion": "Muro de madera por segmentos (madera en vez de piedra). Variante Puerta.",
+   "produce": [],
+   "investiga": [],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": "",
+   "variante_puerta": {
+    "coste": {
+     "madera": 40
+    },
+    "vida": 1000,
+    "tam": [
+     3,
+     1
+    ],
+    "secciones": "puerta"
+   }
+  },
+  {
+   "id": "est_torre_madera",
+   "nombre": "Torre de Madera",
+   "faccion": "estepa",
+   "plantilla": "torre",
+   "categoria": "defensa",
+   "coste": {
+    "madera": 110
+   },
+   "tiempo_s": 50,
+   "vida": 840,
+   "defensa": 10,
+   "tam": [
+    2,
+    2
+   ],
+   "radio_control": 10,
+   "secciones": "torre",
+   "ataque": {
+    "valor": 8,
+    "tipo": "perforante",
+    "cadencia_s": 2.0,
+    "alcance": 8,
+    "proyectiles": 1,
+    "proyectil_extra_por_guarnicion": 1
+   },
+   "guarnicion": 4,
+   "funcion": "Torre antipersona barata (madera). Arde con flechas incendiarias.",
+   "produce": [],
+   "investiga": [],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "liga_palacio",
+   "nombre": "Palacio Comunal",
+   "faccion": "liga",
+   "plantilla": "cg",
+   "categoria": "cuartel_general",
+   "coste": {
+    "madera": 420,
+    "piedra": 300,
+    "oro": 120
+   },
+   "tiempo_s": 120,
+   "vida": 2760,
+   "defensa": 8,
+   "tam": [
+    5,
+    5
+   ],
+   "radio_control": 24,
+   "nodo": "cg",
+   "secciones": "cg",
+   "funcion": "Cuartel General con radio 24. Produce carretas y Carroccio. Asciende de estadio.",
+   "produce": [
+    "liga_carreta",
+    "liga_carroccio"
+   ],
+   "investiga": [
+    "estadio_2",
+    "estadio_3",
+    "cartografia"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "liga_almacen",
+   "nombre": "Almacén de Gremio",
+   "faccion": "liga",
+   "plantilla": "almacen",
+   "categoria": "economia",
+   "coste": {
+    "madera": 180
+   },
+   "tiempo_s": 30,
+   "vida": 1150,
+   "defensa": 4,
+   "tam": [
+    3,
+    3
+   ],
+   "radio_control": 7,
+   "nodo": "refineria",
+   "secciones": "almacen",
+   "funcion": "Refinería. +1 carreta gratis al construirlo.",
+   "produce": [
+    "liga_carreta"
+   ],
+   "investiga": [
+    "yugo_reforzado",
+    "ruedas_herradas",
+    "carros_de_gran_carga",
+    "mineria_profunda",
+    "banca"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "liga_granja",
+   "nombre": "Granja Comunal",
+   "faccion": "liga",
+   "plantilla": "campo",
+   "categoria": "economia",
+   "coste": {
+    "madera": 72
+   },
+   "tiempo_s": 15,
+   "vida": 345,
+   "defensa": 0,
+   "tam": [
+    3,
+    3
+   ],
+   "radio_control": 4,
+   "secciones": "ligero",
+   "funcion": "Campo de comida infinito (3×3).",
+   "produce": [],
+   "investiga": [
+    "collar_de_caballo",
+    "rotacion_trienal"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "liga_sala_armas",
+   "nombre": "Sala de Armas",
+   "faccion": "liga",
+   "plantilla": "cuartel",
+   "categoria": "produccion",
+   "coste": {
+    "madera": 210
+   },
+   "tiempo_s": 40,
+   "vida": 1725,
+   "defensa": 5,
+   "tam": [
+    4,
+    3
+   ],
+   "radio_control": 7,
+   "secciones": "produccion",
+   "funcion": "Piqueros, guardias y ballesteros.",
+   "produce": [
+    "liga_piquero",
+    "liga_guardia",
+    "liga_ballestero"
+   ],
+   "investiga": [
+    "instruccion_en_formacion",
+    "estandartes",
+    "arco_compuesto",
+    "picas_largas"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "liga_condotta",
+   "nombre": "Casa de Condotta",
+   "faccion": "liga",
+   "plantilla": "establo",
+   "categoria": "produccion",
+   "coste": {
+    "madera": 240,
+    "oro": 30
+   },
+   "tiempo_s": 45,
+   "vida": 1725,
+   "defensa": 5,
+   "tam": [
+    4,
+    4
+   ],
+   "radio_control": 7,
+   "secciones": "produccion",
+   "funcion": "Estradiotes y contratación instantánea de Condotieros (recarga 45 s).",
+   "produce": [
+    "liga_estradiote",
+    "liga_condotiero"
+   ],
+   "investiga": [
+    "estribos",
+    "contratos_largos"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "liga_taller",
+   "nombre": "Taller de Ingenieros",
+   "faccion": "liga",
+   "plantilla": "taller",
+   "categoria": "produccion",
+   "coste": {
+    "madera": 270,
+    "hierro": 60
+   },
+   "tiempo_s": 55,
+   "vida": 1610,
+   "defensa": 5,
+   "tam": [
+    4,
+    4
+   ],
+   "radio_control": 7,
+   "nodo": "fabrica",
+   "secciones": "produccion",
+   "funcion": "Nodo fábrica. Ariete cubierto y trebuchet.",
+   "produce": [
+    "liga_ariete",
+    "liga_trebuchet"
+   ],
+   "investiga": [
+    "ingenieria_de_asedio",
+    "contrapeso"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "liga_herreria",
+   "nombre": "Herrería de Gremio",
+   "faccion": "liga",
+   "plantilla": "herreria",
+   "categoria": "investigacion",
+   "coste": {
+    "madera": 180,
+    "piedra": 90
+   },
+   "tiempo_s": 40,
+   "vida": 1610,
+   "defensa": 6,
+   "tam": [
+    3,
+    3
+   ],
+   "radio_control": 6,
+   "secciones": "ligero",
+   "funcion": "Armas y armaduras.",
+   "produce": [],
+   "investiga": [
+    "cota_de_malla",
+    "armadura_de_placas",
+    "barda",
+    "flechas_punzantes",
+    "acero_templado"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "liga_universidad",
+   "nombre": "Universidad",
+   "faccion": "liga",
+   "plantilla": "saber",
+   "categoria": "investigacion",
+   "coste": {
+    "madera": 210,
+    "piedra": 150
+   },
+   "tiempo_s": 50,
+   "vida": 1840,
+   "defensa": 6,
+   "tam": [
+    3,
+    3
+   ],
+   "radio_control": 8,
+   "conocimiento_s": 0.5,
+   "secciones": "ligero",
+   "funcion": "Investigación (Gremios: -20% de tiempo). 0,5 Conocimiento/s. Entrena Físicos.",
+   "produce": [
+    "liga_fisico"
+   ],
+   "investiga": [
+    "mamposteria",
+    "arquitectura",
+    "matacanes",
+    "tablas_astronomicas"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "liga_mercado",
+   "nombre": "Mercado de la Liga",
+   "faccion": "liga",
+   "plantilla": "mercado",
+   "categoria": "economia",
+   "coste": {
+    "madera": 210,
+    "piedra": 90
+   },
+   "tiempo_s": 45,
+   "vida": 2070,
+   "defensa": 5,
+   "tam": [
+    4,
+    4
+   ],
+   "radio_control": 7,
+   "secciones": "ligero",
+   "funcion": "Comercio. Con dos mercados a más de 40 casillas, caravanas automáticas generan oro (0,02 oro/s por casilla de distancia). Las caravanas se pueden atacar.",
+   "produce": [],
+   "investiga": [],
+   "req": {
+    "estadio": 2
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "liga_muralla",
+   "nombre": "Muralla Comunal",
+   "faccion": "liga",
+   "plantilla": "muralla",
+   "categoria": "defensa",
+   "coste": {
+    "piedra": 7
+   },
+   "tiempo_s": 5,
+   "vida": 1035,
+   "defensa": 12,
+   "tam": [
+    1,
+    1
+   ],
+   "radio_control": 0,
+   "secciones": "muralla",
+   "por_segmento": true,
+   "funcion": "Muralla por segmentos. Variante Puerta.",
+   "produce": [],
+   "investiga": [],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": "",
+   "variante_puerta": {
+    "coste": {
+     "piedra": 60
+    },
+    "vida": 2300,
+    "tam": [
+     3,
+     1
+    ],
+    "secciones": "puerta"
+   }
+  },
+  {
+   "id": "liga_torre",
+   "nombre": "Torre de Guardia",
+   "faccion": "liga",
+   "plantilla": "torre",
+   "categoria": "defensa",
+   "coste": {
+    "piedra": 120,
+    "madera": 60
+   },
+   "tiempo_s": 50,
+   "vida": 1380,
+   "defensa": 10,
+   "tam": [
+    2,
+    2
+   ],
+   "radio_control": 10,
+   "secciones": "torre",
+   "ataque": {
+    "valor": 8,
+    "tipo": "perforante",
+    "cadencia_s": 2.0,
+    "alcance": 8,
+    "proyectiles": 1,
+    "proyectil_extra_por_guarnicion": 1
+   },
+   "guarnicion": 4,
+   "funcion": "Torre antipersona guarnecible.",
+   "produce": [],
+   "investiga": [],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "liga_casamata",
+   "nombre": "Casamata Comunal",
+   "faccion": "liga",
+   "plantilla": "casamata",
+   "categoria": "defensa",
+   "coste": {
+    "piedra": 180,
+    "madera": 60
+   },
+   "tiempo_s": 45,
+   "vida": 1840,
+   "defensa": 12,
+   "tam": [
+    3,
+    3
+   ],
+   "radio_control": 6,
+   "secciones": "casamata",
+   "guarnicion": 6,
+   "guarnicion_efecto": {
+    "alcance": 2,
+    "defensa": 3
+   },
+   "funcion": "Búnker: 6 infantes a cubierto (+2 alcance, +3 defensa).",
+   "produce": [],
+   "investiga": [],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "hel_factoria",
+   "nombre": "Factoría Helios",
+   "faccion": "helios",
+   "plantilla": "cg",
+   "categoria": "cuartel_general",
+   "coste": {
+    "madera": 350,
+    "piedra": 250,
+    "oro": 100
+   },
+   "tiempo_s": 92,
+   "vida": 2400,
+   "defensa": 8,
+   "tam": [
+    5,
+    5
+   ],
+   "radio_control": 16,
+   "nodo": "cg",
+   "secciones": "cg",
+   "funcion": "Cuartel General: lotes de vagonetas, capataces, Dividendo (150 oro = +10 Legitimidad).",
+   "produce": [
+    "hel_vagoneta",
+    "hel_capataz"
+   ],
+   "investiga": [
+    "estadio_2",
+    "estadio_3",
+    "cartografia",
+    "dividendos"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": "Torre de Mando: si cae, toda la base queda paralizada (sin producción ni construcción) hasta repararla.",
+   "torre_de_mando": true
+  },
+  {
+   "id": "hel_almacen",
+   "nombre": "Almacén de Compañía",
+   "faccion": "helios",
+   "plantilla": "almacen",
+   "categoria": "economia",
+   "coste": {
+    "madera": 150
+   },
+   "tiempo_s": 23,
+   "vida": 1000,
+   "defensa": 4,
+   "tam": [
+    3,
+    3
+   ],
+   "radio_control": 7,
+   "nodo": "refineria",
+   "secciones": "almacen",
+   "funcion": "Refinería. +1 vagoneta gratis al construirlo.",
+   "produce": [
+    "hel_vagoneta"
+   ],
+   "investiga": [
+    "yugo_reforzado",
+    "ruedas_herradas",
+    "carros_de_gran_carga",
+    "mineria_profunda"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "hel_granja",
+   "nombre": "Granja Extensiva",
+   "faccion": "helios",
+   "plantilla": "campo",
+   "categoria": "economia",
+   "coste": {
+    "madera": 60
+   },
+   "tiempo_s": 12,
+   "vida": 300,
+   "defensa": 0,
+   "tam": [
+    3,
+    3
+   ],
+   "radio_control": 4,
+   "secciones": "ligero",
+   "funcion": "Campo de comida infinito (3×3); +20% de rendimiento, -1 Legitimidad al construirla.",
+   "produce": [],
+   "investiga": [
+    "collar_de_caballo",
+    "rotacion_trienal"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "hel_cuartel",
+   "nombre": "Cuartel de Leva",
+   "faccion": "helios",
+   "plantilla": "cuartel",
+   "categoria": "produccion",
+   "coste": {
+    "madera": 175
+   },
+   "tiempo_s": 31,
+   "vida": 1500,
+   "defensa": 5,
+   "tam": [
+    4,
+    3
+   ],
+   "radio_control": 7,
+   "secciones": "produccion",
+   "funcion": "Infantería y tiradores en lotes. Modular: se conecta con Establo y Taller adosados.",
+   "produce": [
+    "hel_leva",
+    "hel_arquero",
+    "hel_ballestero",
+    "hel_sargento"
+   ],
+   "investiga": [
+    "instruccion_en_formacion",
+    "estandartes",
+    "arco_compuesto",
+    "contratos_de_leva"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": "",
+   "modular": true
+  },
+  {
+   "id": "hel_establo",
+   "nombre": "Establo de Compañía",
+   "faccion": "helios",
+   "plantilla": "establo",
+   "categoria": "produccion",
+   "coste": {
+    "madera": 200,
+    "oro": 25
+   },
+   "tiempo_s": 35,
+   "vida": 1500,
+   "defensa": 5,
+   "tam": [
+    4,
+    4
+   ],
+   "radio_control": 7,
+   "secciones": "produccion",
+   "funcion": "Caballería. Modular.",
+   "produce": [
+    "hel_escolta",
+    "hel_caballero"
+   ],
+   "investiga": [
+    "estribos"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": "",
+   "modular": true
+  },
+  {
+   "id": "hel_taller",
+   "nombre": "Taller de Compañía",
+   "faccion": "helios",
+   "plantilla": "taller",
+   "categoria": "produccion",
+   "coste": {
+    "madera": 225,
+    "hierro": 50
+   },
+   "tiempo_s": 42,
+   "vida": 1400,
+   "defensa": 5,
+   "tam": [
+    4,
+    4
+   ],
+   "radio_control": 7,
+   "nodo": "fabrica",
+   "secciones": "produccion",
+   "funcion": "Nodo fábrica. Arietes. Modular.",
+   "produce": [
+    "hel_ariete"
+   ],
+   "investiga": [
+    "ingenieria_de_asedio",
+    "contrapeso",
+    "modulos_estandar"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": "",
+   "modular": true
+  },
+  {
+   "id": "hel_fundicion",
+   "nombre": "Fundición",
+   "faccion": "helios",
+   "plantilla": "herreria",
+   "categoria": "investigacion",
+   "coste": {
+    "madera": 150,
+    "piedra": 75
+   },
+   "tiempo_s": 31,
+   "vida": 1400,
+   "defensa": 6,
+   "tam": [
+    3,
+    3
+   ],
+   "radio_control": 6,
+   "secciones": "ligero",
+   "funcion": "Herrería + Bombarda. Convierte 3 madera en 1 hierro cada 10 s (activable).",
+   "produce": [
+    "hel_bombarda"
+   ],
+   "investiga": [
+    "cota_de_malla",
+    "armadura_de_placas",
+    "barda",
+    "flechas_punzantes",
+    "acero_templado",
+    "polvora_refinada"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": "",
+   "conversion": {
+    "de": {
+     "madera": 3
+    },
+    "a": {
+     "hierro": 1
+    },
+    "cada_s": 10
+   }
+  },
+  {
+   "id": "hel_escuela",
+   "nombre": "Escuela de Contables",
+   "faccion": "helios",
+   "plantilla": "saber",
+   "categoria": "investigacion",
+   "coste": {
+    "madera": 175,
+    "piedra": 125
+   },
+   "tiempo_s": 38,
+   "vida": 1600,
+   "defensa": 6,
+   "tam": [
+    3,
+    3
+   ],
+   "radio_control": 8,
+   "conocimiento_s": 0.5,
+   "secciones": "ligero",
+   "funcion": "Investigación. 0,5 Conocimiento/s.",
+   "produce": [],
+   "investiga": [
+    "mamposteria",
+    "arquitectura",
+    "matacanes",
+    "cadena_de_montaje"
+   ],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "hel_lonja",
+   "nombre": "Lonja",
+   "faccion": "helios",
+   "plantilla": "mercado",
+   "categoria": "economia",
+   "coste": {
+    "madera": 175,
+    "piedra": 75
+   },
+   "tiempo_s": 35,
+   "vida": 1800,
+   "defensa": 5,
+   "tam": [
+    4,
+    4
+   ],
+   "radio_control": 7,
+   "secciones": "ligero",
+   "funcion": "Mercado con comisión del 10% (resto de facciones: 30%).",
+   "produce": [],
+   "investiga": [],
+   "req": {
+    "estadio": 2
+   },
+   "punto_debil": "",
+   "comision": 0.1
+  },
+  {
+   "id": "hel_muralla",
+   "nombre": "Muralla de Compañía",
+   "faccion": "helios",
+   "plantilla": "muralla",
+   "categoria": "defensa",
+   "coste": {
+    "piedra": 6
+   },
+   "tiempo_s": 4,
+   "vida": 900,
+   "defensa": 12,
+   "tam": [
+    1,
+    1
+   ],
+   "radio_control": 0,
+   "secciones": "muralla",
+   "por_segmento": true,
+   "funcion": "Muralla por segmentos. Variante Puerta.",
+   "produce": [],
+   "investiga": [],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": "",
+   "variante_puerta": {
+    "coste": {
+     "piedra": 50
+    },
+    "vida": 2000,
+    "tam": [
+     3,
+     1
+    ],
+    "secciones": "puerta"
+   }
+  },
+  {
+   "id": "hel_torre",
+   "nombre": "Torre de Compañía",
+   "faccion": "helios",
+   "plantilla": "torre",
+   "categoria": "defensa",
+   "coste": {
+    "piedra": 100,
+    "madera": 50
+   },
+   "tiempo_s": 38,
+   "vida": 1200,
+   "defensa": 10,
+   "tam": [
+    2,
+    2
+   ],
+   "radio_control": 10,
+   "secciones": "torre",
+   "ataque": {
+    "valor": 8,
+    "tipo": "perforante",
+    "cadencia_s": 2.0,
+    "alcance": 8,
+    "proyectiles": 1,
+    "proyectil_extra_por_guarnicion": 1
+   },
+   "guarnicion": 4,
+   "funcion": "Torre antipersona guarnecible.",
+   "produce": [],
+   "investiga": [],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  },
+  {
+   "id": "hel_casamata",
+   "nombre": "Blocao",
+   "faccion": "helios",
+   "plantilla": "casamata",
+   "categoria": "defensa",
+   "coste": {
+    "piedra": 150,
+    "madera": 50
+   },
+   "tiempo_s": 35,
+   "vida": 1600,
+   "defensa": 12,
+   "tam": [
+    3,
+    3
+   ],
+   "radio_control": 6,
+   "secciones": "casamata",
+   "guarnicion": 6,
+   "guarnicion_efecto": {
+    "alcance": 2,
+    "defensa": 3
+   },
+   "funcion": "Búnker: 6 infantes a cubierto (+2 alcance, +3 defensa).",
+   "produce": [],
+   "investiga": [],
+   "req": {
+    "estadio": 1
+   },
+   "punto_debil": ""
+  }
+ ]
+}
