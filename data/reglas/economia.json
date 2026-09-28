@@ -1,0 +1,27 @@
+{
+  "_doc": "Economía base (era Medieval). Tasas por aldeano en unidades/s. Ver docs/04_facciones_medieval.md",
+  "capacidad_carga": 10,
+  "tasas_recoleccion": {
+    "bayas": 0.6,
+    "caza": 0.7,
+    "granja": 0.35,
+    "madera": 0.5,
+    "piedra": 0.4,
+    "oro": 0.4,
+    "hierro": 0.35
+  },
+  "conocimiento": {
+    "por_aldeano_asignado_s": 0.2,
+    "max_aldeanos_por_edificio": 6,
+    "_doc": "El Conocimiento se genera asignando aldeanos a Biblioteca/Archivo/Universidad/Tótem/Escuela. Coste de oportunidad: no recolectan."
+  },
+  "granja": {"infinita": true, "aldeanos_max": 1},
+  "mercado": {"comision_base": 0.30, "precio_inicial_oro_por_100": 100, "variacion_por_transaccion": 0.03},
+  "territorio_radio": {
+    "sede": 16, "fortaleza": 20, "torre": 10, "otros": 8
+  },
+  "suministro_imperio": {
+    "max": 100, "perdida_cada_s": 3, "recarga_por_s": 5,
+    "sin_suministro": {"ataque": 0.7, "velocidad": 0.8, "vida_cada_5s": -1}
+  }
+}

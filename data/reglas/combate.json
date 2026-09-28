@@ -1,0 +1,107 @@
+{
+  "_doc": "Reglas globales de combate. Fuente de verdad para SimCore/combat. Ver docs/03_combate.md",
+  "version": 1,
+  "tick_hz": 10,
+  "formula": "danio = max(1, ataque * matriz[tipo][clase] * flanco * altura * formacion_atacante * formacion_defensor * moral * clima - defensa)",
+  "tipos_danio": ["corte", "perforante", "perforante_pesado", "asta", "contundente"],
+  "clases_armadura": ["ligera", "pesada", "montada", "asedio", "estructura"],
+  "matriz": {
+    "corte":             {"ligera": 1.0, "pesada": 0.8, "montada": 1.0, "asedio": 0.8, "estructura": 0.15},
+    "perforante":        {"ligera": 1.5, "pesada": 0.7, "montada": 0.6, "asedio": 0.3, "estructura": 0.05},
+    "perforante_pesado": {"ligera": 1.2, "pesada": 1.3, "montada": 1.1, "asedio": 0.5, "estructura": 0.1},
+    "asta":              {"ligera": 1.0, "pesada": 0.9, "montada": 2.0, "asedio": 0.6, "estructura": 0.1},
+    "contundente":       {"ligera": 1.0, "pesada": 1.0, "montada": 0.8, "asedio": 1.5, "estructura": 3.0}
+  },
+  "flanco": {
+    "_doc": "Ángulo entre la orientación del defensor y el vector atacante->defensor.",
+    "frontal": {"max_grados": 60, "mult": 1.0, "moral": 0},
+    "lateral": {"max_grados": 120, "mult": 1.25, "moral": -2},
+    "trasero": {"max_grados": 180, "mult": 1.5, "moral": -4}
+  },
+  "altura": {
+    "_doc": "Niveles 0 (valle/río), 1 (llano), 2 (colina).",
+    "atacante_mas_alto": {"mult": 1.15, "alcance_extra_por_nivel": 1, "vision_extra_por_nivel": 2},
+    "atacante_mas_bajo": {"mult": 0.85},
+    "alcance_extra_max": 2
+  },
+  "carga": {
+    "distancia_minima": 5,
+    "_doc_distancia": "Casillas recorridas en línea recta (desviación < 20º) antes del impacto.",
+    "bonus_danio_base": 8,
+    "moral_objetivo": -15,
+    "radio_moral": 1.5,
+    "recarga_s": 12,
+    "empuje_casillas": 0.6
+  },
+  "formaciones": {
+    "linea": {
+      "velocidad": 1.0, "def_frontal": 1, "ataque_distancia": 1.1, "danio_recibido_carga": 1.0,
+      "notas": "Todos los tiradores tienen línea de tiro. Flancos vulnerables. Si recibe carga en cuña: -20 moral extra y ruptura (unidades empujadas)."
+    },
+    "cuna": {
+      "velocidad": 0.9, "bonus_carga": 1.5, "rompe_linea": true, "solo": ["montada"],
+      "notas": "Carga x1.5. Contra Línea: ruptura. Contra Cuadrado: el bonus de carga se anula."
+    },
+    "columna": {
+      "velocidad": 1.2, "defensa_mod": -2, "danio_recibido_carga": 2.0, "ataque_mod": 0.8,
+      "notas": "Formación de marcha. Rápida, frágil."
+    },
+    "cuadrado": {
+      "velocidad": 0.4, "sin_flancos": true, "danio_recibido_carga": 0.25, "contra_carga_mult": 2.0,
+      "danio_recibido_distancia": 1.25, "solo": ["ligera", "pesada"],
+      "notas": "Para la carga y castiga al jinete. Blanco denso: las flechas y la catapulta hacen más daño."
+    },
+    "dispersa": {
+      "velocidad": 1.0, "danio_recibido_distancia": 0.6, "danio_recibido_area": 0.5, "ataque_cuerpo": 0.8,
+      "moral_muerte_vecina": 0.5,
+      "notas": "Contra arqueros y asedio. Débil en cuerpo a cuerpo."
+    },
+    "cambio_formacion_s": 3.0
+  },
+  "moral": {
+    "max": 100,
+    "inicial": 100,
+    "vacilante_bajo": 40,
+    "vacilante_efecto": {"ataque": 0.85, "velocidad": 0.9},
+    "huida_bajo": 20,
+    "reagrupar_al_llegar_a": 50,
+    "eventos": {
+      "muerte_aliada_radio_5": -6,
+      "muerte_aliada_mismo_grupo": -10,
+      "golpe_por_flanco_lateral": -2,
+      "golpe_por_retaguardia": -4,
+      "recibir_carga": -15,
+      "ruptura_de_linea": -20,
+      "lider_o_estandarte_muerto_radio_20": -30,
+      "matar_enemigo": 3,
+      "enemigo_huye_radio_8": 5
+    },
+    "regeneracion_por_s": {
+      "en_territorio_propio_sin_combate": 3,
+      "junto_a_estandarte": 1,
+      "fuera_de_combate": 0.5,
+      "en_combate": 0
+    },
+    "huida": "La unidad deja de obedecer y corre al edificio propio más cercano con velocidad x1.15. No muere por huir. Recibe daño trasero normal. Se reagrupa al alcanzar 'reagrupar_al_llegar_a' y vuelve a ser controlable.",
+    "inmunes": ["asedio", "estructura"]
+  },
+  "proyectiles": {
+    "flecha": {"velocidad": 12, "radio_impacto": 0.45, "predice_objetivo": false},
+    "virote": {"velocidad": 16, "radio_impacto": 0.4, "predice_objetivo": false},
+    "piedra_asedio": {"velocidad": 7, "radio_impacto": 0.8, "predice_objetivo": false, "radio_area": 1.5},
+    "_doc": "Sin predicción: el proyectil va al punto donde estaba el objetivo al disparar. Una unidad que se mueve lateralmente puede esquivar. El kiting y la retirada importan."
+  },
+  "terreno": {
+    "camino":  {"velocidad": 1.25},
+    "llano":   {"velocidad": 1.0},
+    "barro":   {"velocidad": 0.6, "montada_extra": 0.9, "sin_carga": true},
+    "bosque":  {"velocidad_infanteria": 0.7, "velocidad_montada": 0.5, "oculto_salvo_radio": 3, "danio_distancia_recibido": 0.75, "sin_carga": true},
+    "vado":    {"velocidad": 0.5, "defensa_mod": -2, "sin_carga": true},
+    "rio":     {"transitable": false},
+    "colina":  {"velocidad_subida": 0.8}
+  },
+  "cadaveres_y_huellas": {
+    "crater_permanente_desde_danio": 60,
+    "escombro_permanente": true
+  }
+}
