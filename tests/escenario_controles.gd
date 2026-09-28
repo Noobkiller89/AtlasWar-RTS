@@ -133,26 +133,26 @@ func _run() -> void:
 	_check(c.selection.size() >= 1 and c.selection.has(id), "rectángulo de Área selecciona las unidades de dentro (%d)" % c.selection.size())
 	_check(not session.hud.area_button.button_pressed, "el modo Área se desactiva tras usarlo")
 
-	# 5d. Mantener pulsado sobre la selección abre el menú radial; elegir Cuadrado.
+	# 5d. Rueda: mantener pulsado sobre la selección, deslizar hasta Cuadrado y soltar (un gesto).
 	p = _screen_of(id)
 	_touch(p, true)
 	await _frames(1)
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < 600:
 		await process_frame
-	_touch(p, false)
 	await _frames(2)
-	_check(session.hud.radial.visible, "mantener pulsado abre el menú radial")
-	if _out != "":
-		root.get_viewport().get_texture().get_image().save_png(_out.replace(".png", "_radial.png"))
-	var chose := false
-	for b in session.hud.radial.get_children():
-		if b is Button and "Cuadrado" in b.text:
-			b.pressed.emit()
-			chose = true
-			break
-	await _frames(2)
-	_check(chose and c.formation == 2, "elegir Cuadrado en el menú cambia la formación")
+	var wheel: Control = session.hud.radial
+	_check(wheel.visible, "mantener pulsado abre la rueda de órdenes")
+	var seg: int = wheel.index_of("form:2")
+	_check(seg >= 0, "la rueda ofrece Cuadrado")
+	if seg >= 0:
+		var target_pos: Vector2 = wheel.segment_center(seg)
+		await _drag(p, target_pos, 6)
+		if _out != "":
+			root.get_viewport().get_texture().get_image().save_png(_out.replace(".png", "_rueda.png"))
+		_touch(target_pos, false)
+		await _frames(2)
+		_check(not wheel.visible and c.formation == 2, "deslizar a Cuadrado y soltar cambia la formación")
 
 	# 5e. Tocar un enemigo con selección = atacarlo, aunque haya propias cerca.
 	var enemy := -1

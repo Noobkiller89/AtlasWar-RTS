@@ -16,7 +16,7 @@ const LONG_PRESS_S := 0.45
 const DOUBLE_TAP_S := 0.3
 const PICK_PX := 34.0
 
-enum Mode { NONE, CANDIDATE, PAN, ORDER, AREA, PINCH, CONSUMED }
+enum Mode { NONE, CANDIDATE, PAN, ORDER, AREA, PINCH, CONSUMED, RADIAL }
 
 var session: Node
 var player := 0
@@ -56,7 +56,7 @@ func _process(_delta: float) -> void:
 		# Mantener sobre una unidad propia: seleccionarla (si no lo estaba) y abrir el menú radial.
 		if not selection.has(_start_unit):
 			_set_selection(PackedInt32Array([_start_unit]))
-		_mode = Mode.CONSUMED
+		_mode = Mode.RADIAL
 		radial_requested.emit(_start)
 	elif selection.is_empty():
 		# Mantener en vacío sin selección: selección por área.
@@ -73,11 +73,6 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_touch(e: InputEventScreenTouch) -> void:
 	if e.pressed:
 		_touches[e.index] = e.position
-		if session.hud.radial.visible:
-			# Tocar fuera del menú radial lo cierra.
-			session.hud.radial.close()
-			_mode = Mode.CONSUMED
-			return
 		if _touches.size() == 1:
 			_mode = Mode.AREA if area_mode else Mode.CANDIDATE
 			_start = e.position
@@ -99,6 +94,9 @@ func _on_touch(e: InputEventScreenTouch) -> void:
 			_finish_order(e.position)
 		Mode.AREA:
 			_finish_area(e.position)
+		Mode.RADIAL:
+			# Soltar sobre un sector lo elige; si no, la rueda queda abierta para elegir con un toque.
+			session.hud.radial.release(e.position)
 	if _touches.is_empty():
 		_mode = Mode.NONE
 		_arrow.visible = false
@@ -118,6 +116,8 @@ func _on_drag(e: InputEventScreenDrag) -> void:
 					session.cam.pan(e.position - _start)
 		Mode.PAN:
 			session.cam.pan(e.relative)
+		Mode.RADIAL:
+			session.hud.radial.hover(e.position)
 		Mode.ORDER:
 			_arrow.points = PackedVector2Array([_start, e.position])
 			var enemy := _enemy_near(e.position)
