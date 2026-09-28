@@ -110,6 +110,7 @@ jobs:
           export SCONS_CACHE=$HOME/.scons_cache
           scons platform=android arch=arm64 target=template_debug ndk_version=$NDK_VERSION -j4
           scons platform=android arch=arm32 target=template_debug ndk_version=$NDK_VERSION -j4
+          scons platform=android arch=arm64 target=template_release ndk_version=$NDK_VERSION -j4
           scons platform=linux target=template_debug -j4
           ls -la bin
 
@@ -159,6 +160,15 @@ jobs:
           ls -la build
           unzip -l build/atlaswar-debug.apk | grep -E "libatlaswar|lib/" | head -20
 
+      - name: Exportar APK ligero (release, solo arm64)
+        run: |
+          # Firmado con la clave de depuración: sirve para instalar a mano, no para la Play Store.
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$(ls ~/.local/share/godot/keystores/debug.keystore)
+          export GODOT_ANDROID_KEYSTORE_RELEASE_USER=androiddebugkey
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android
+          ~/godot/godot --headless --path . --export-release "Android arm64 ligero" build/AtlasWar-arm64.apk
+          ls -la build
+
       - uses: actions/upload-artifact@v4
         with:
           name: atlaswar-apk-${{ github.sha }}
@@ -173,7 +183,8 @@ jobs:
           VERSION=$(grep -oP 'version/name="\K[^"]+' export_presets.cfg)
           TAG="apk-v${VERSION}-${GITHUB_RUN_NUMBER}"
           cp build/atlaswar-debug.apk "build/AtlasWar-v${VERSION}.apk"
-          gh release create "$TAG" "build/AtlasWar-v${VERSION}.apk" \
+          cp build/AtlasWar-arm64.apk "build/AtlasWar-v${VERSION}-arm64.apk"
+          gh release create "$TAG" "build/AtlasWar-v${VERSION}.apk" "build/AtlasWar-v${VERSION}-arm64.apk" \
             --prerelease --target "$GITHUB_SHA" \
             --title "Atlas War v${VERSION} (build ${GITHUB_RUN_NUMBER})" \
             --notes "APK de depuración generado automáticamente desde ${GITHUB_SHA::7}. Instálalo en Android 7.0 o superior."
@@ -189,6 +200,7 @@ jobs:
           git config user.name "atlaswar-ci"
           git config user.email "atlaswar-ci@users.noreply.github.com"
           cp "$GITHUB_WORKSPACE/build/AtlasWar-v${VERSION}.apk" AtlasWar.apk
-          printf "# Atlas War v%s\n\nAPK de depuración (build %s, commit %s). Descarga AtlasWar.apk e instálalo en Android 7.0+.\n" "$VERSION" "$GITHUB_RUN_NUMBER" "${GITHUB_SHA::7}" > README.md
+          cp "$GITHUB_WORKSPACE/build/AtlasWar-arm64.apk" AtlasWar-arm64.apk
+          printf "# Atlas War v%s\n\nAPK de depuración (build %s, commit %s). AtlasWar-arm64.apk: ligero (release, móviles de 64 bits). AtlasWar.apk: universal (depuración, arm64 + arm32). Android 7.0+.\n" "$VERSION" "$GITHUB_RUN_NUMBER" "${GITHUB_SHA::7}" > README.md
           git add . && git commit -q -m "APK v${VERSION} (build ${GITHUB_RUN_NUMBER})"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" apk
