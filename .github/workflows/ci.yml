@@ -177,10 +177,11 @@ jobs:
 
       - name: Publicar el APK como Release (descarga directa desde el móvil)
         if: github.event_name == 'push'
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION=$(grep -oP 'version/name="\K[^"]+' export_presets.cfg)
+          VERSION=$(grep -oP 'version/name="\K[^"]+' export_presets.cfg | head -1)
           TAG="apk-v${VERSION}-${GITHUB_RUN_NUMBER}"
           cp build/atlaswar-debug.apk "build/AtlasWar-v${VERSION}.apk"
           cp build/AtlasWar-arm64.apk "build/AtlasWar-v${VERSION}-arm64.apk"
@@ -194,7 +195,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION=$(grep -oP 'version/name="\K[^"]+' export_presets.cfg)
+          VERSION=$(grep -oP 'version/name="\K[^"]+' export_presets.cfg | head -1)
           mkdir -p /tmp/apkbranch && cd /tmp/apkbranch
           git init -q -b apk
           git config user.name "atlaswar-ci"
