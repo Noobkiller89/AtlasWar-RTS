@@ -77,6 +77,8 @@ jobs:
     name: APK Android (debug)
     needs: tests
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -162,3 +164,16 @@ jobs:
           name: atlaswar-apk-${{ github.sha }}
           path: build/atlaswar-debug.apk
           retention-days: 30
+
+      - name: Publicar el APK como Release (descarga directa desde el móvil)
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(grep -oP 'version/name="\K[^"]+' export_presets.cfg)
+          TAG="apk-v${VERSION}-${GITHUB_RUN_NUMBER}"
+          cp build/atlaswar-debug.apk "build/AtlasWar-v${VERSION}.apk"
+          gh release create "$TAG" "build/AtlasWar-v${VERSION}.apk" \
+            --prerelease --target "$GITHUB_SHA" \
+            --title "Atlas War v${VERSION} (build ${GITHUB_RUN_NUMBER})" \
+            --notes "APK de depuración generado automáticamente desde ${GITHUB_SHA::7}. Instálalo en Android 7.0 o superior."
